@@ -1,0 +1,1556 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ninho Gás — O melhor gás da cidade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap');
+    :root {
+      --ninho-navy: #0f1f3d;
+      --ninho-gold: #eab308;
+      --ninho-gold-dark: #ca8a04;
+      --ninho-bg: #f4f6fa;
+    }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--ninho-bg);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .gauge-ring {
+      transition: stroke-dashoffset 0.8s cubic-bezier(0.4, 0, 0.2, 1), stroke 0.5s ease;
+      transform: rotate(-90deg);
+      transform-origin: 50% 50%;
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .cylinder-bounce {
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .cylinder-bounce:active {
+      transform: scale(0.9) rotate(-6deg);
+    }
+  </style>
+</head>
+<body class="text-slate-800 pb-24 max-w-md mx-auto min-h-screen bg-[#f4f6fa] shadow-2xl relative">
+
+  <div id="critical-banner" class="hidden bg-red-600 text-white px-4 py-3 text-sm flex items-center justify-between gap-2 sticky top-0 z-50 shadow-md">
+    <div class="flex items-center gap-2.5">
+      <i class="fa-solid fa-triangle-exclamation text-yellow-300 text-lg animate-pulse"></i>
+      <div>
+        <p class="font-bold leading-tight">Sua recarga P13 está perto do fim!</p>
+        <p id="critical-banner-text" class="text-xs text-red-100">Estimativa crítica detectada.</p>
+      </div>
+    </div>
+    <button type="button" data-action="open-buy" class="bg-white text-red-600 font-extrabold text-xs px-3 py-1.5 rounded-lg shadow shrink-0 active:scale-95 transition">
+      Comprar
+    </button>
+  </div>
+
+  <header class="bg-white px-4 pt-3.5 pb-3 border-b border-slate-200/80 sticky top-0 z-40">
+    <div class="flex items-center justify-between gap-2">
+      <button type="button" data-screen="inicio" class="flex items-center gap-2.5 text-left group">
+        <div class="w-11 h-11 rounded-2xl bg-[#f8fafc] border border-yellow-400/60 flex items-center justify-center shadow-xs shrink-0 p-1">
+          <svg viewBox="0 0 64 56" class="w-full h-full">
+            <path d="M6 26 L32 6 L58 26" fill="none" stroke="#eab308" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M32 16 C25 24, 23 30, 26 36 C24 34, 23 31, 23 31 C20 35, 22 44, 32 45 C42 44, 44 35, 40 30 C39 33, 37 34, 37 34 C38 28, 36 21, 32 16 Z" fill="#0f1f3d"/>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-baseline gap-1 leading-none">
+            <span class="text-xl font-black tracking-tight text-[#0f1f3d]">Ninho</span>
+            <span class="text-xl font-black tracking-tight text-yellow-500">Gás</span>
+          </div>
+          <p class="text-[11px] text-[#0f1f3d]/80 font-semibold mt-0.5">O melhor gás da cidade</p>
+        </div>
+      </button>
+
+      <div class="relative flex items-center gap-2">
+        <span id="active-client-pill" class="hidden max-w-[110px] truncate text-[10px] font-extrabold bg-slate-100 text-[#0f1f3d] px-2.5 py-1 rounded-full border border-slate-200"></span>
+        <button type="button" id="btn-toggle-bell" aria-label="Notificações" class="relative w-10 h-10 rounded-2xl bg-[#0f1f3d] text-yellow-400 flex items-center justify-center shadow-sm active:scale-95 transition">
+          <i class="fa-solid fa-bell text-base"></i>
+          <span id="bell-badge" class="hidden -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-black flex items-center justify-center absolute border-2 border-white">0</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="notifications-panel" class="hidden mt-3 bg-white rounded-2xl border border-slate-200 shadow-xl p-3.5 space-y-2.5 fade-in">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-2">
+        <span class="text-xs font-black text-[#0f1f3d] flex items-center gap-1.5">
+          <i class="fa-solid fa-bell text-yellow-500"></i> Notificações Ninho Gás
+        </span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-mark-all-read" class="text-[11px] font-bold text-[#0f1f3d] hover:underline">Marcar lidas</button>
+          <button type="button" id="btn-clear-read" class="text-[11px] font-bold text-slate-400 hover:text-red-600">Limpar</button>
+        </div>
+      </div>
+      <div id="notifications-list" class="space-y-2 max-h-60 overflow-y-auto text-xs"></div>
+    </div>
+  </header>
+
+  <main id="screen-inicio" class="p-3.5 space-y-3.5 fade-in">
+    <section class="bg-gradient-to-br from-[#0f1f3d] via-[#152952] to-[#0f1f3d] text-white rounded-3xl p-4 shadow-md border-b-4 border-yellow-400 relative overflow-hidden">
+      <div class="flex items-center justify-between gap-2 relative z-10">
+        <div class="flex-1 space-y-2">
+          <div class="inline-block bg-yellow-400 text-[#0f1f3d] text-[10px] font-black uppercase px-2.5 py-0.5 rounded-full">
+            Recarga P13 • 13kg
+          </div>
+          <h1 class="text-xl font-black italic leading-tight">
+            Sempre <span class="text-yellow-400">com você!</span>
+          </h1>
+          <p class="text-xs text-slate-200 leading-snug">
+            Qualidade, rapidez e as melhores promoções na porta da sua casa.
+          </p>
+          <button type="button" data-action="open-buy" class="mt-1 bg-yellow-400 hover:bg-yellow-300 text-[#0f1f3d] font-black text-xs px-4 py-2.5 rounded-2xl shadow-md inline-flex items-center gap-2 active:scale-95 transition">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>COMPRAR GÁS</span>
+            <i class="fa-solid fa-chevron-right text-[10px]"></i>
+          </button>
+        </div>
+
+        <div data-action="open-buy" class="w-24 h-28 rounded-2xl bg-white/10 border border-yellow-400/30 flex flex-col items-center justify-center shrink-0 cursor-pointer active:scale-95 transition">
+          <div class="w-5 h-2.5 bg-yellow-400 rounded-t-md"></div>
+          <div class="w-14 h-16 rounded-2xl bg-gradient-to-b from-slate-100 to-slate-300 border-2 border-[#0f1f3d] flex flex-col items-center justify-center shadow">
+            <i class="fa-solid fa-fire text-[#0f1f3d] text-lg"></i>
+            <span class="text-[10px] font-black text-[#0f1f3d]">P13</span>
+          </div>
+          <span class="text-[10px] font-bold text-yellow-300 mt-1">Recarga</span>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-12 gap-2.5 items-start">
+      <button type="button" data-screen="estimativa" class="col-span-7 bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs text-left hover:border-yellow-400 transition active:scale-[0.99]">
+        <div class="flex items-center gap-2 text-[#0f1f3d]">
+          <span class="w-7 h-7 rounded-xl bg-yellow-400/20 text-[#0f1f3d] flex items-center justify-center shrink-0">
+            <i class="fa-solid fa-clock text-xs"></i>
+          </span>
+          <span class="text-[11px] font-extrabold leading-tight">Seu gás dura aprox.</span>
+        </div>
+        <p id="home-est-days" class="text-lg font-black text-[#0f1f3d] mt-1.5">45 dias</p>
+        <p id="home-est-sub" class="text-[10px] text-slate-500 font-semibold leading-tight mt-0.5">
+          Restam ~45d • Fim --/--
+        </p>
+      </button>
+
+      <div class="col-span-5 bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs">
+        <button type="button" id="btn-toggle-pct" class="w-full flex items-center justify-between gap-1.5 text-left">
+          <div>
+            <span class="text-[10px] font-bold text-slate-400 uppercase block">Nível</span>
+            <span id="pct-closed-value" class="text-xl font-black text-[#0f1f3d]">100%</span>
+          </div>
+          <div id="btn-cylinder-icon" title="Toque no botijão" class="cylinder-bounce w-10 h-12 rounded-xl bg-slate-100 border border-slate-300 flex flex-col items-center justify-center shrink-0 cursor-pointer relative">
+            <div class="w-3 h-1.5 bg-yellow-400 rounded-t-xs"></div>
+            <i class="fa-solid fa-fire text-[#0f1f3d] text-sm mt-0.5"></i>
+            <span class="text-[8px] font-black text-[#0f1f3d]">P13</span>
+          </div>
+        </button>
+
+        <div id="pct-expanded-box" class="hidden mt-2.5 pt-2.5 border-t border-slate-100 space-y-1 text-[10px] fade-in">
+          <p class="font-bold text-slate-700 flex justify-between">
+            <span>Restante:</span>
+            <span id="pct-detail-left" class="font-black text-[#0f1f3d]">~45 dias</span>
+          </p>
+          <p class="font-bold text-slate-700 flex justify-between">
+            <span>Em uso:</span>
+            <span id="pct-detail-used" class="font-black text-slate-600">0 dias</span>
+          </p>
+          <p class="font-bold text-slate-700 flex justify-between">
+            <span>Média IA:</span>
+            <span id="pct-detail-avg" class="font-black text-slate-600">45 dias</span>
+          </p>
+          <p class="font-bold text-slate-700 flex justify-between">
+            <span>Previsão:</span>
+            <span id="pct-detail-date" class="font-black text-amber-700">--/--</span>
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section class="grid grid-cols-3 gap-2.5">
+      <button type="button" data-action="open-buy" class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs flex flex-col items-center justify-center text-center gap-1.5 hover:border-yellow-400 active:scale-95 transition">
+        <div class="w-10 h-10 rounded-2xl bg-yellow-400/25 text-[#0f1f3d] flex items-center justify-center text-base">
+          <i class="fa-solid fa-cart-shopping"></i>
+        </div>
+        <span class="text-[11px] font-extrabold text-[#0f1f3d] leading-tight">Fazer compra</span>
+      </button>
+
+      <button type="button" data-screen="historico" class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs flex flex-col items-center justify-center text-center gap-1.5 hover:border-yellow-400 active:scale-95 transition">
+        <div class="w-10 h-10 rounded-2xl bg-[#0f1f3d]/10 text-[#0f1f3d] flex items-center justify-center text-base">
+          <i class="fa-solid fa-receipt"></i>
+        </div>
+        <span class="text-[11px] font-extrabold text-[#0f1f3d] leading-tight">Meu Histórico</span>
+      </button>
+
+      <button type="button" data-screen="dados" class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs flex flex-col items-center justify-center text-center gap-1.5 hover:border-yellow-400 active:scale-95 transition">
+        <div class="w-10 h-10 rounded-2xl bg-[#0f1f3d]/10 text-[#0f1f3d] flex items-center justify-center text-base">
+          <i class="fa-solid fa-user"></i>
+        </div>
+        <span class="text-[11px] font-extrabold text-[#0f1f3d] leading-tight">Meus Dados</span>
+      </button>
+
+      <button type="button" data-screen="ana" class="col-span-2 bg-white rounded-2xl p-3 border border-slate-200/80 shadow-xs flex items-center gap-3 text-left hover:border-yellow-400 active:scale-[0.99] transition">
+        <img id="ana-home-photo" src="" alt="ANA - Assistente Virtual Ninho Gás" class="w-12 h-12 rounded-2xl object-cover border-2 border-yellow-400 shrink-0 bg-slate-100" />
+        <div class="min-w-0">
+          <span class="text-[10px] font-black uppercase bg-yellow-400 text-[#0f1f3d] px-2 py-0.5 rounded-full">Assistente Virtual</span>
+          <p class="text-xs font-black text-[#0f1f3d] mt-1 truncate">Falar com ANA</p>
+          <p class="text-[10px] text-slate-500 truncate">Preços, entrega, horários e pedidos</p>
+        </div>
+      </button>
+
+      <button type="button" data-action="open-whatsapp" class="bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl p-3 shadow-sm flex flex-col items-center justify-center text-center gap-1.5 active:scale-95 transition">
+        <div class="w-10 h-10 rounded-2xl bg-white/15 text-white flex items-center justify-center text-xl">
+          <i class="fa-brands fa-whatsapp"></i>
+        </div>
+        <span class="text-[11px] font-extrabold leading-tight">WhatsApp</span>
+        <span class="text-[9px] text-emerald-100 font-semibold">(19) 98914-8816</span>
+      </button>
+    </section>
+
+    <section data-screen="promocoes" class="bg-[#0f1f3d] text-white rounded-2xl p-3.5 shadow-sm border-l-4 border-yellow-400 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-yellow-400 text-[#0f1f3d] flex items-center justify-center shrink-0 text-base">
+          <i class="fa-solid fa-bullhorn"></i>
+        </div>
+        <div class="min-w-0">
+          <p id="home-promo-title" class="text-xs font-black text-yellow-400 truncate">Conferir Promoções</p>
+          <p id="home-promo-desc" class="text-[11px] text-slate-200 truncate">Veja as ofertas ativas do Ninho Gás</p>
+        </div>
+      </div>
+      <span class="bg-yellow-400 text-[#0f1f3d] font-black text-[11px] px-3 py-1.5 rounded-xl shrink-0">
+        Ver <i class="fa-solid fa-chevron-right text-[9px]"></i>
+      </span>
+    </section>
+  </main>
+
+  <main id="screen-comprar" class="hidden p-3.5 space-y-3.5 fade-in">
+    <div class="flex items-center justify-between">
+      <h2 class="text-base font-black text-[#0f1f3d] flex items-center gap-2">
+        <i class="fa-solid fa-cart-shopping text-yellow-500"></i> Recarga de Gás P13
+      </h2>
+      <span id="buy-stock-badge" class="text-[11px] font-extrabold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">50 disp.</span>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-black uppercase text-amber-600 bg-amber-100 px-2 py-0.5 rounded-full">Somente Recarga P13</span>
+          <h3 class="text-sm font-black text-[#0f1f3d] mt-1">Botijão P13 (13kg) — Troca de Vazio</h3>
+          <p class="text-[11px] text-slate-500">Sem opção de botijão completo. Apenas recarga.</p>
+        </div>
+        <div class="text-right">
+          <span class="text-[10px] text-slate-400 font-bold block">Unitário</span>
+          <span id="buy-unit-price" class="text-lg font-black text-[#0f1f3d]">R$ 110,00</span>
+        </div>
+      </div>
+      <div class="flex items-center justify-between bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+        <span class="text-xs font-extrabold text-[#0f1f3d]">Quantidade de Recargas</span>
+        <div class="flex items-center gap-2">
+          <button type="button" id="btn-qty-minus" class="w-8 h-8 rounded-lg bg-white border border-slate-200 font-black text-[#0f1f3d] active:scale-95">-</button>
+          <span id="buy-qty" class="w-6 text-center font-black text-sm text-[#0f1f3d]">1</span>
+          <button type="button" id="btn-qty-plus" class="w-8 h-8 rounded-lg bg-yellow-400 font-black text-[#0f1f3d] active:scale-95">+</button>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs font-extrabold text-[#0f1f3d] block mb-1.5">Entrega ou Retirada</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="btn-mode-entrega" class="p-3 rounded-xl border-2 border-[#0f1f3d] bg-yellow-400/15 text-left transition">
+            <p class="text-xs font-black text-[#0f1f3d]"><i class="fa-solid fa-motorcycle mr-1"></i> Entrega</p>
+            <p id="delivery-fee-label" class="text-[11px] font-extrabold text-amber-700 mt-0.5">+ R$ 5,00 taxa</p>
+          </button>
+          <button type="button" id="btn-mode-retirada" class="p-3 rounded-xl border-2 border-slate-200 bg-white text-left transition">
+            <p class="text-xs font-black text-slate-700"><i class="fa-solid fa-store mr-1"></i> Retirada</p>
+            <p class="text-[11px] font-extrabold text-emerald-700 mt-0.5">R$ 0,00 taxa</p>
+          </button>
+        </div>
+      </div>
+
+      <div>
+        <label class="text-xs font-extrabold text-[#0f1f3d] block mb-1.5">Forma de Pagamento</label>
+        <select id="buy-payment" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-extrabold text-[#0f1f3d] focus:outline-none focus:border-[#0f1f3d]">
+          <option value="dinheiro">Dinheiro (Base R$ 110,00)</option>
+          <option value="cartao">Cartão (Base R$ 115,00)</option>
+          <option value="pix">Pix (Base R$ 110,00)</option>
+        </select>
+      </div>
+
+      <div id="buy-troco-wrap" class="space-y-1">
+        <label class="text-[11px] font-bold text-slate-600">Troco para quanto? (Opcional)</label>
+        <input type="text" id="buy-troco" placeholder="Ex: Troco para R$ 150,00" class="w-full px-3 py-2 rounded-xl bg-yellow-50 border border-yellow-300 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+      </div>
+    </div>
+
+    <form id="buy-form" class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+      <h3 class="text-xs font-black text-[#0f1f3d] uppercase tracking-wider flex items-center gap-1.5">
+        <i class="fa-solid fa-id-card text-yellow-500"></i> Seus Dados (Identificação & Entrega)
+      </h3>
+
+      <div class="grid grid-cols-1 gap-2.5">
+        <input type="text" id="buy-name" required placeholder="Nome completo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+        <input type="tel" id="buy-phone" required placeholder="WhatsApp / Telefone (ex: 19 99999-9999)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+      </div>
+
+      <div id="buy-address-fields" class="space-y-2.5">
+        <div class="grid grid-cols-3 gap-2">
+          <input type="text" id="buy-street" required placeholder="Rua / Avenida" class="col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+          <input type="text" id="buy-number" required placeholder="Nº" class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+        </div>
+        <input type="text" id="buy-neighborhood" required placeholder="Bairro / Complemento" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+      </div>
+
+      <div class="bg-slate-50 rounded-xl p-3 border border-slate-200/70 space-y-1 text-xs">
+        <div class="flex justify-between text-slate-600 font-semibold">
+          <span>Recargas (<span id="sum-qty">1</span>x):</span>
+          <span id="sum-subtotal">R$ 110,00</span>
+        </div>
+        <div class="flex justify-between text-slate-600 font-semibold">
+          <span>Taxa de Entrega:</span>
+          <span id="sum-fee" class="font-extrabold text-amber-700">R$ 5,00</span>
+        </div>
+        <div class="flex justify-between text-sm font-black text-[#0f1f3d] pt-1.5 border-t border-slate-200">
+          <span>Total Final:</span>
+          <span id="sum-total" class="text-lg">R$ 115,00</span>
+        </div>
+      </div>
+
+      <button type="submit" class="w-full py-3.5 px-4 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs shadow-md flex items-center justify-center gap-2 active:scale-[0.98] transition">
+        <i class="fa-brands fa-whatsapp text-lg"></i> Enviar Pedido no WhatsApp (19) 98914-8816
+      </button>
+    </form>
+  </main>
+
+  <main id="screen-estimativa" class="hidden p-3.5 space-y-3.5 fade-in">
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs text-center">
+      <div class="flex items-center justify-between mb-2">
+        <span class="text-xs font-black text-[#0f1f3d] uppercase">Estimativa de Consumo P13</span>
+        <span id="est-badge" class="text-[10px] font-extrabold px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-700">IA Ativa</span>
+      </div>
+
+      <div class="relative w-40 h-40 mx-auto my-2 flex items-center justify-center">
+        <svg class="w-full h-full" viewBox="0 0 140 140">
+          <circle cx="70" cy="70" r="56" fill="none" stroke="#e2e8f0" stroke-width="12" />
+          <circle id="est-gauge-circle" class="gauge-ring" cx="70" cy="70" r="56" fill="none" stroke="#10b981" stroke-width="12" stroke-linecap="round" stroke-dasharray="351.86" stroke-dashoffset="0" />
+        </svg>
+        <div class="absolute inset-0 flex flex-col items-center justify-center">
+          <span id="est-gauge-pct" class="text-2xl font-black text-[#0f1f3d]">100%</span>
+          <span id="est-gauge-left" class="text-[11px] font-extrabold text-emerald-700">~45 dias</span>
+          <span id="est-gauge-date" class="text-[10px] text-slate-400 font-semibold">Fim: --/--</span>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2 bg-slate-50 p-2.5 rounded-xl border border-slate-200/70 text-center text-xs">
+        <div>
+          <span class="text-[10px] text-slate-400 font-bold block">Em Uso</span>
+          <strong id="est-days-used" class="text-[#0f1f3d]">0 dias</strong>
+        </div>
+        <div class="border-x border-slate-200">
+          <span class="text-[10px] text-slate-400 font-bold block">Duração Est.</span>
+          <strong id="est-days-avg" class="text-[#0f1f3d]">45 dias</strong>
+        </div>
+        <div>
+          <span class="text-[10px] text-slate-400 font-bold block">Ciclos</span>
+          <strong id="est-cycles-count" class="text-[#0f1f3d]">0</strong>
+        </div>
+      </div>
+
+      <button type="button" id="btn-swap-cylinder" class="w-full mt-3.5 py-3 px-4 rounded-xl bg-[#0f1f3d] hover:bg-slate-800 text-yellow-400 font-black text-xs shadow-sm flex items-center justify-center gap-2 active:scale-95 transition">
+        <i class="fa-solid fa-rotate"></i> Troquei a Recarga Hoje (Recalcular)
+      </button>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+      <h3 class="text-xs font-black text-[#0f1f3d]">Ajustar Perfil de Uso da Casa</h3>
+      <div>
+        <label class="text-xs font-bold text-slate-600">Pessoas na casa: <strong id="est-people-label" class="text-[#0f1f3d]">3 pessoas</strong></label>
+        <input type="range" id="est-people" min="1" max="8" value="3" class="w-full accent-[#0f1f3d] mt-1" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label class="text-[11px] font-bold text-slate-600">Uso do Fogão</label>
+          <select id="est-freq" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold">
+            <option value="low">Pouco uso</option>
+            <option value="medium" selected>Uso normal</option>
+            <option value="high">Uso intenso</option>
+          </select>
+        </div>
+        <div>
+          <label class="text-[11px] font-bold text-slate-600">Instalação</label>
+          <input type="date" id="est-install-date" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <main id="screen-historico" class="hidden p-3.5 space-y-3 fade-in">
+    <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs flex items-center justify-between gap-2">
+      <div>
+        <h2 class="text-sm font-black text-[#0f1f3d]">Meu Histórico de Compras</h2>
+        <p id="history-client-identity" class="text-[11px] text-slate-500 font-semibold">Identifique-se em "Meus Dados" ou ao comprar.</p>
+      </div>
+      <button type="button" data-screen="dados" class="text-[11px] font-extrabold bg-slate-100 text-[#0f1f3d] px-3 py-1.5 rounded-xl">
+        Trocar / Dados
+      </button>
+    </div>
+    <div id="client-history-list" class="space-y-2.5"></div>
+  </main>
+
+  <main id="screen-dados" class="hidden p-3.5 space-y-3.5 fade-in">
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+      <h2 class="text-sm font-black text-[#0f1f3d] flex items-center gap-2">
+        <i class="fa-solid fa-user text-yellow-500"></i> Meus Dados Pessoais
+      </h2>
+      <p class="text-[11px] text-slate-500">Usamos seus dados para salvar seu endereço e separar seu histórico individual de compras.</p>
+
+      <input type="text" id="profile-name" placeholder="Seu nome completo" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+      <input type="tel" id="profile-phone" placeholder="Seu telefone / WhatsApp (ex: 19 98888-7777)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+      <div class="grid grid-cols-3 gap-2">
+        <input type="text" id="profile-street" placeholder="Rua / Av." class="col-span-2 px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+        <input type="text" id="profile-number" placeholder="Nº" class="px-3 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+      </div>
+      <input type="text" id="profile-neighborhood" placeholder="Bairro / Complemento" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+
+      <button type="button" id="btn-save-profile" class="w-full py-3 rounded-xl bg-[#0f1f3d] text-yellow-400 font-black text-xs shadow-sm active:scale-95 transition">
+        Salvar Meus Dados
+      </button>
+    </div>
+  </main>
+
+  <main id="screen-ana" class="hidden p-3.5 space-y-3 fade-in">
+    <div class="bg-[#0f1f3d] text-white rounded-2xl p-3.5 flex items-center justify-between gap-3 border-b-4 border-yellow-400">
+      <div class="flex items-center gap-3">
+        <img id="ana-chat-photo" src="" alt="ANA" class="w-12 h-12 rounded-2xl object-cover border-2 border-yellow-400 shrink-0 bg-white" />
+        <div>
+          <span class="text-[10px] font-black uppercase text-yellow-400">Assistente Virtual</span>
+          <h2 class="text-sm font-black leading-tight">ANA — Ninho Gás</h2>
+          <p class="text-[11px] text-slate-300">Tira dúvidas, vende recargas e aprende com você</p>
+        </div>
+      </div>
+      <button type="button" data-action="open-whatsapp" class="bg-emerald-600 text-white text-[11px] font-extrabold px-2.5 py-1.5 rounded-xl shrink-0">
+        <i class="fa-brands fa-whatsapp"></i> WhatsApp
+      </button>
+    </div>
+
+    <div class="flex gap-1.5 overflow-x-auto pb-1">
+      <button type="button" data-ana-quick="Qual o valor da recarga P13 no dinheiro e no cartão?" class="bg-white border border-slate-200 text-[#0f1f3d] text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">Valores</button>
+      <button type="button" data-ana-quick="Qual o valor da entrega ou retirada?" class="bg-white border border-slate-200 text-[#0f1f3d] text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">Entrega / Retirada</button>
+      <button type="button" data-ana-quick="Qual o horário de funcionamento e tempo de entrega?" class="bg-white border border-slate-200 text-[#0f1f3d] text-[11px] font-bold px-3 py-1.5 rounded-full shrink-0">Horário & Tempo</button>
+      <button type="button" data-ana-quick="Quero fazer um pedido de recarga P13" class="bg-yellow-400 text-[#0f1f3d] text-[11px] font-black px-3 py-1.5 rounded-full shrink-0">Pedir Recarga</button>
+    </div>
+
+    <div id="ana-messages" class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs space-y-2.5 max-h-80 overflow-y-auto text-xs"></div>
+
+    <form id="ana-form" class="flex gap-2">
+      <input type="text" id="ana-input" required placeholder="Pergunte à ANA ou peça sua recarga..." class="flex-1 px-3.5 py-3 rounded-2xl bg-white border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+      <button type="submit" class="px-4 py-3 rounded-2xl bg-[#0f1f3d] text-yellow-400 font-black text-xs shadow active:scale-95 transition">
+        <i class="fa-solid fa-paper-plane"></i>
+      </button>
+    </form>
+  </main>
+
+  <main id="screen-promocoes" class="hidden p-3.5 space-y-3 fade-in">
+    <h2 class="text-base font-black text-[#0f1f3d] flex items-center gap-2">
+      <i class="fa-solid fa-tags text-yellow-500"></i> Conferir Promoções
+    </h2>
+    <div id="promos-list" class="space-y-3"></div>
+  </main>
+
+  <main id="screen-admin" class="hidden p-3.5 space-y-3.5 fade-in">
+    <div class="bg-[#0f1f3d] text-white rounded-2xl p-4 border-b-4 border-yellow-400 flex items-center justify-between">
+      <div>
+        <span class="text-[10px] font-black uppercase text-yellow-400">Área Restrita • Ninho Gás</span>
+        <h2 class="text-base font-black">Painel Administrador</h2>
+      </div>
+      <button type="button" id="btn-lock-admin" class="bg-white/10 hover:bg-red-500/80 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
+        Trancar
+      </button>
+    </div>
+
+    <div class="grid grid-cols-2 gap-2.5">
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+        <span class="text-[10px] font-bold text-slate-400 uppercase">Entrada de Caixa</span>
+        <p id="admin-cash" class="text-lg font-black text-emerald-600 mt-1">R$ 0,00</p>
+        <span id="admin-sales-count" class="text-[10px] text-slate-500 font-semibold">0 vendas</span>
+      </div>
+      <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs">
+        <span class="text-[10px] font-bold text-slate-400 uppercase">Estoque Recarga P13</span>
+        <p id="admin-stock" class="text-lg font-black text-[#0f1f3d] mt-1">50 un.</p>
+        <div class="flex gap-1.5 mt-1.5">
+          <button type="button" data-stock-delta="-1" class="px-2 py-0.5 rounded bg-slate-100 text-xs font-black">-1</button>
+          <button type="button" data-stock-delta="1" class="px-2 py-0.5 rounded bg-yellow-400 text-[#0f1f3d] text-xs font-black">+1</button>
+          <button type="button" data-stock-delta="10" class="px-2 py-0.5 rounded bg-slate-100 text-xs font-black">+10</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+      <h3 class="text-xs font-black text-[#0f1f3d] uppercase">Valores Recarga P13 & Promoção</h3>
+      <div class="grid grid-cols-3 gap-2">
+        <div>
+          <label class="text-[10px] font-bold text-slate-500">Dinheiro (R$)</label>
+          <input type="number" step="0.01" id="adm-price-cash" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500">Cartão (R$)</label>
+          <input type="number" step="0.01" id="adm-price-card" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black" />
+        </div>
+        <div>
+          <label class="text-[10px] font-bold text-slate-500">Entrega (R$)</label>
+          <input type="number" step="0.01" id="adm-delivery-fee" class="w-full mt-1 px-2.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-black" />
+        </div>
+      </div>
+
+      <div>
+        <label class="text-[10px] font-bold text-slate-500">Lançar Promoção (Notifica no Sininho)</label>
+        <input type="text" id="adm-promo-text" placeholder="Ex: Recarga P13 no dinheiro hoje por R$ 105,00!" class="w-full mt-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+      </div>
+
+      <div class="flex items-center justify-between">
+        <label class="flex items-center gap-2 text-xs font-bold text-[#0f1f3d] cursor-pointer">
+          <input type="checkbox" id="adm-promo-active" class="w-4 h-4 accent-[#0f1f3d]" />
+          <span>Promoção ativa</span>
+        </label>
+        <button type="button" id="btn-save-admin-pricing" class="bg-[#0f1f3d] text-yellow-400 font-black text-xs px-4 py-2 rounded-xl shadow active:scale-95 transition">
+          Salvar & Notificar
+        </button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
+      <h3 class="text-xs font-black text-[#0f1f3d] uppercase flex items-center gap-1.5">
+        <i class="fa-solid fa-graduation-cap text-yellow-500"></i> Ensinar ANA & Aprendizado com Clientes
+      </h3>
+
+      <div class="space-y-2">
+        <input type="text" id="adm-ana-keywords" placeholder="Palavras-chave (ex: boleto, pix, bairro)" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+        <input type="text" id="adm-ana-answer" placeholder="Resposta que a ANA deve dar" class="w-full px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold" />
+        <button type="button" id="btn-add-ana-knowledge" class="w-full py-2.5 rounded-xl bg-yellow-400 text-[#0f1f3d] font-black text-xs active:scale-95 transition">
+          + Ensinar Resposta à ANA
+        </button>
+      </div>
+
+      <div id="adm-ana-knowledge-list" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+
+      <div class="pt-2 border-t border-slate-100">
+        <p class="text-[11px] font-black text-[#0f1f3d] mb-1.5">O que a ANA aprendeu pelas mensagens dos clientes:</p>
+        <div id="adm-ana-learned-list" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-2">
+      <h3 class="text-xs font-black text-[#0f1f3d] uppercase">Alterar Senha do Admin (Padrão: 1234)</h3>
+      <div class="flex gap-2">
+        <input type="password" id="adm-new-pin" placeholder="Nova senha" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+        <button type="button" id="btn-save-admin-pin" class="bg-[#0f1f3d] text-yellow-400 font-black text-xs px-4 py-2 rounded-xl">Alterar</button>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-2">
+      <h3 class="text-xs font-black text-[#0f1f3d] uppercase">Clientes Cadastrados (<span id="adm-clients-count">0</span>)</h3>
+      <div id="adm-clients-list" class="space-y-2 max-h-56 overflow-y-auto text-xs"></div>
+    </div>
+  </main>
+
+  <div id="admin-pin-modal" class="hidden fixed inset-0 bg-slate-950/75 z-50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl p-5 w-full max-w-xs shadow-2xl border-t-4 border-yellow-400 fade-in">
+      <div class="text-center mb-3">
+        <div class="w-11 h-11 rounded-2xl bg-[#0f1f3d] text-yellow-400 flex items-center justify-center mx-auto text-lg">
+          <i class="fa-solid fa-lock"></i>
+        </div>
+        <h3 class="text-sm font-black text-[#0f1f3d] mt-2">Acesso Administrador</h3>
+        <p class="text-[11px] text-slate-500">Senha inicial: 1234</p>
+      </div>
+      <form id="admin-pin-form" class="space-y-2.5">
+        <input type="password" id="admin-pin-input" required placeholder="Digite a senha" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center font-black tracking-widest text-xs focus:outline-none focus:border-[#0f1f3d]" />
+        <p id="admin-pin-error" class="hidden text-[11px] text-red-600 font-bold text-center">Senha incorreta!</p>
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" id="btn-cancel-pin" class="py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancelar</button>
+          <button type="submit" class="py-2 rounded-xl bg-[#0f1f3d] text-yellow-400 font-black text-xs">Entrar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <footer class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-md bg-white border-t border-slate-200 px-2 py-2 z-40 shadow-lg">
+    <div class="grid grid-cols-5 gap-1 text-center">
+      <button type="button" data-screen="inicio" id="nav-inicio" class="nav-item py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[#0f1f3d] bg-yellow-400/25 font-black text-[10px]">
+        <i class="fa-solid fa-house text-sm"></i>
+        <span>Início</span>
+      </button>
+      <button type="button" data-screen="historico" id="nav-historico" class="nav-item py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-[10px]">
+        <i class="fa-solid fa-clock-rotate-left text-sm"></i>
+        <span>Histórico</span>
+      </button>
+      <button type="button" data-screen="promocoes" id="nav-promocoes" class="nav-item py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-[10px]">
+        <i class="fa-solid fa-bullhorn text-sm"></i>
+        <span>Promoções</span>
+      </button>
+      <button type="button" data-screen="ana" id="nav-ana" class="nav-item py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-[10px]">
+        <i class="fa-solid fa-headset text-sm"></i>
+        <span>ANA</span>
+      </button>
+      <button type="button" id="nav-admin" class="nav-item py-1.5 rounded-xl flex flex-col items-center justify-center gap-0.5 text-slate-500 font-bold text-[10px]">
+        <i class="fa-solid fa-user-shield text-sm"></i>
+        <span>Admin</span>
+      </button>
+    </div>
+  </footer>
+
+  <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#0f1f3d] text-white border border-yellow-400/60 text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 max-w-[90%] text-center">
+    <span id="toast-text">Pronto!</span>
+  </div>
+
+  <script>
+    const WHATSAPP_BUSINESS = "5519989148816";
+
+    const ANA_AVATAR_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
+        <defs>
+          <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#f8fafc"/>
+            <stop offset="100%" stop-color="#e2e8f0"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bg)"/>
+        <path d="M62 118 C55 60, 88 30, 120 30 C152 30, 185 60, 178 118 C184 148, 174 166, 162 170 L78 170 C66 166, 56 148, 62 118 Z" fill="#5c3621"/>
+        <path d="M44 240 C48 188, 76 170, 120 170 C164 170, 192 188, 196 240 Z" fill="#0f1f3d"/>
+        <path d="M98 170 L120 194 L142 170" fill="none" stroke="#1e3a6e" stroke-width="5"/>
+        <path d="M134 198 L146 189 L158 198" fill="none" stroke="#eab308" stroke-width="3" stroke-linecap="round"/>
+        <circle cx="146" cy="201" r="3.5" fill="#eab308"/>
+        <text x="146" y="212" text-anchor="middle" fill="#eab308" font-size="8" font-family="sans-serif" font-weight="900">Ninho Gás</text>
+        <rect x="108" y="142" width="24" height="32" rx="10" fill="#f3c29b"/>
+        <ellipse cx="120" cy="112" rx="36" ry="42" fill="#f7cca8"/>
+        <path d="M84 102 C88 68, 152 68, 156 102 C142 86, 126 84, 116 96 C106 84, 92 88, 84 102 Z" fill="#5c3621"/>
+        <circle cx="105" cy="112" r="4.5" fill="#0f1f3d"/>
+        <circle cx="135" cy="112" r="4.5" fill="#0f1f3d"/>
+        <circle cx="106.5" cy="110.5" r="1.5" fill="#fff"/>
+        <circle cx="136.5" cy="110.5" r="1.5" fill="#fff"/>
+        <path d="M107 130 Q120 140 133 130" fill="none" stroke="#be4b49" stroke-width="3" stroke-linecap="round"/>
+        <path d="M82 110 C82 68, 158 68, 158 110" fill="none" stroke="#1e293b" stroke-width="6"/>
+        <rect x="74" y="100" width="14" height="26" rx="6" fill="#0f1f3d"/>
+        <rect x="152" y="100" width="14" height="26" rx="6" fill="#0f1f3d"/>
+        <path d="M82 124 Q94 142 114 140" fill="none" stroke="#0f1f3d" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="116" cy="140" r="4" fill="#eab308"/>
+      </svg>
+    `);
+
+    function todayISO() {
+      return new Date().toISOString().split('T')[0];
+    }
+
+    let appState = {
+      buy: { qty: 1, deliveryMode: 'entrega', payment: 'dinheiro', troco: '' },
+      currentClient: { name: '', phone: '', street: '', number: '', neighborhood: '' },
+      clients: [],
+      orders: [],
+      pricing: { cashPrice: 110.00, cardPrice: 115.00, deliveryFee: 5.00, stockP13: 50, cashInflow: 0 },
+      promo: { active: true, text: "Recarga P13 no dinheiro por R$ 110,00 ou cartão R$ 115,00! Entrega + R$ 5,00 ou retirada grátis." },
+      notifications: [],
+      estimator: { installDate: todayISO(), people: 3, freq: 'medium', estimatedDays: 45, cycles: [], lastCriticalAlertKey: '' },
+      ana: {
+        history: [{ from: 'ana', text: "Olá! Eu sou a ANA, assistente virtual do Ninho Gás. Trabalhamos com recarga de gás P13 (dinheiro R$ 110,00 e cartão R$ 115,00; entrega + R$ 5,00 e retirada grátis). Como posso ajudar?" }],
+        knowledge: [
+          { keywords: ["valor", "preco", "preço", "quanto", "dinheiro", "cartao", "cartão"], answer: "A recarga P13 custa R$ 110,00 no dinheiro/Pix e R$ 115,00 no cartão. Se escolher entrega, soma + R$ 5,00; na retirada não há taxa de entrega." },
+          { keywords: ["entrega", "retirada", "taxa", "tempo", "demora"], answer: "A entrega de recarga P13 tem taxa de R$ 5,00 (média de 30 a 45 min) e a retirada no local tem taxa R$ 0,00." },
+          { keywords: ["horario", "horário", "abre", "fecha", "funcionamento"], answer: "Atendemos todos os dias das 7h às 22h pelo app e pelo WhatsApp (19) 98914-8816." }
+        ],
+        learnedFromClients: []
+      },
+      admin: { pin: '1234', unlocked: false }
+    };
+
+    function loadAppState() {
+      const raw = localStorage.getItem('ninho_gas_app_v3');
+      if (!raw) return;
+      try {
+        const parsed = JSON.parse(raw);
+        appState = {
+          ...appState,
+          ...parsed,
+          buy: { ...appState.buy, ...(parsed.buy || {}) },
+          currentClient: { ...appState.currentClient, ...(parsed.currentClient || {}) },
+          pricing: { ...appState.pricing, ...(parsed.pricing || {}) },
+          promo: { ...appState.promo, ...(parsed.promo || {}) },
+          estimator: { ...appState.estimator, ...(parsed.estimator || {}) },
+          ana: {
+            ...appState.ana,
+            ...(parsed.ana || {}),
+            history: (parsed.ana && parsed.ana.history && parsed.ana.history.length) ? parsed.ana.history : appState.ana.history,
+            knowledge: (parsed.ana && parsed.ana.knowledge && parsed.ana.knowledge.length) ? parsed.ana.knowledge : appState.ana.knowledge,
+            learnedFromClients: (parsed.ana && parsed.ana.learnedFromClients) ? parsed.ana.learnedFromClients : []
+          },
+          admin: {
+            pin: (parsed.admin && parsed.admin.pin) ? parsed.admin.pin : '1234',
+            unlocked: false
+          }
+        };
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    function saveAppState() {
+      localStorage.setItem('ninho_gas_app_v3', JSON.stringify(appState));
+    }
+
+    function formatBRL(v) {
+      return Number(v || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function getDaysDiff(d1Str, d2Str) {
+      const d1 = new Date(d1Str + 'T12:00:00');
+      const d2 = new Date(d2Str + 'T12:00:00');
+      return Math.floor((d2 - d1) / (1000 * 60 * 60 * 24));
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.add('opacity-0'), 2800);
+    }
+
+    function openWhatsAppBusiness(customText = '') {
+      const text = customText || "Olá Ninho Gás! Gostaria de falar sobre recarga de gás P13.";
+      const url = `https://wa.me/${WHATSAPP_BUSINESS}?text=${encodeURIComponent(text)}`;
+      window.open(url, '_blank');
+    }
+
+    function switchScreen(screenName) {
+      const screens = ['inicio', 'comprar', 'estimativa', 'historico', 'dados', 'ana', 'promocoes', 'admin'];
+      screens.forEach(s => {
+        const el = document.getElementById(`screen-${s}`);
+        if (el) el.classList.add('hidden');
+      });
+      const target = document.getElementById(`screen-${screenName}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-item').forEach(btn => {
+        btn.classList.remove('text-[#0f1f3d]', 'bg-yellow-400/25', 'font-black');
+        btn.classList.add('text-slate-500', 'font-bold');
+      });
+
+      const navMap = { inicio: 'nav-inicio', historico: 'nav-historico', promocoes: 'nav-promocoes', ana: 'nav-ana', admin: 'nav-admin' };
+      if (navMap[screenName]) {
+        const activeNav = document.getElementById(navMap[screenName]);
+        if (activeNav) {
+          activeNav.classList.remove('text-slate-500', 'font-bold');
+          activeNav.classList.add('text-[#0f1f3d]', 'bg-yellow-400/25', 'font-black');
+        }
+      }
+
+      if (screenName === 'historico') renderClientHistory();
+      if (screenName === 'dados') fillProfileInputs();
+      if (screenName === 'promocoes') renderPromosScreen();
+      if (screenName === 'admin') renderAdminScreen();
+      if (screenName === 'ana') renderAnaMessages();
+      if (screenName === 'comprar') syncBuyFormFromClient();
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openBuyScreen() {
+      syncBuyFormFromClient();
+      switchScreen('comprar');
+    }
+
+    function changeBuyQty(delta) {
+      appState.buy.qty = Math.max(1, Math.min(10, appState.buy.qty + delta));
+      saveAppState();
+      updateBuyCalculation();
+    }
+
+    function setDeliveryMode(mode) {
+      appState.buy.deliveryMode = mode;
+      const btnEntrega = document.getElementById('btn-mode-entrega');
+      const btnRetirada = document.getElementById('btn-mode-retirada');
+      const addrFields = document.getElementById('buy-address-fields');
+
+      if (mode === 'entrega') {
+        btnEntrega.className = "p-3 rounded-xl border-2 border-[#0f1f3d] bg-yellow-400/15 text-left transition";
+        btnRetirada.className = "p-3 rounded-xl border-2 border-slate-200 bg-white text-left transition";
+        addrFields.querySelectorAll('input').forEach(inp => inp.required = true);
+      } else {
+        btnRetirada.className = "p-3 rounded-xl border-2 border-[#0f1f3d] bg-yellow-400/15 text-left transition";
+        btnEntrega.className = "p-3 rounded-xl border-2 border-slate-200 bg-white text-left transition";
+        addrFields.querySelectorAll('input').forEach(inp => inp.required = false);
+      }
+      saveAppState();
+      updateBuyCalculation();
+    }
+
+    function getUnitRefillPrice(payment) {
+      if (payment === 'cartao') return Number(appState.pricing.cardPrice) || 115;
+      return Number(appState.pricing.cashPrice) || 110;
+    }
+
+    function updateBuyCalculation() {
+      const payment = appState.buy.payment;
+      const qty = appState.buy.qty;
+      const unitPrice = getUnitRefillPrice(payment);
+      const subtotal = unitPrice * qty;
+      const fee = appState.buy.deliveryMode === 'entrega' ? (Number(appState.pricing.deliveryFee) || 5) : 0;
+      const total = subtotal + fee;
+
+      document.getElementById('buy-unit-price').textContent = formatBRL(unitPrice);
+      document.getElementById('buy-qty').textContent = qty;
+      document.getElementById('sum-qty').textContent = qty;
+      document.getElementById('sum-subtotal').textContent = formatBRL(subtotal);
+      document.getElementById('sum-fee').textContent = fee > 0 ? formatBRL(fee) : 'R$ 0,00 (Retirada)';
+      document.getElementById('sum-total').textContent = formatBRL(total);
+      document.getElementById('delivery-fee-label').textContent = `+ ${formatBRL(Number(appState.pricing.deliveryFee) || 5)} taxa`;
+
+      const stockBadge = document.getElementById('buy-stock-badge');
+      stockBadge.textContent = appState.pricing.stockP13 > 0 ? `${appState.pricing.stockP13} disp.` : 'Reposição hoje';
+    }
+
+    function syncBuyFormFromClient() {
+      document.getElementById('buy-payment').value = appState.buy.payment;
+      document.getElementById('buy-troco-wrap').classList.toggle('hidden', appState.buy.payment !== 'dinheiro');
+      setDeliveryMode(appState.buy.deliveryMode);
+
+      if (appState.currentClient.name) document.getElementById('buy-name').value = appState.currentClient.name;
+      if (appState.currentClient.phone) document.getElementById('buy-phone').value = appState.currentClient.phone;
+      if (appState.currentClient.street) document.getElementById('buy-street').value = appState.currentClient.street;
+      if (appState.currentClient.number) document.getElementById('buy-number').value = appState.currentClient.number;
+      if (appState.currentClient.neighborhood) document.getElementById('buy-neighborhood').value = appState.currentClient.neighborhood;
+      updateBuyCalculation();
+    }
+
+    function buildClientKey(name, phone) {
+      const cleanPhone = (phone || '').replace(/\D/g, '');
+      const cleanName = (name || '').trim().toLowerCase().replace(/\s+/g, '_');
+      if (cleanPhone.length >= 8) return `tel_${cleanPhone}`;
+      return `nome_${cleanName || 'cliente'}`;
+    }
+
+    function upsertClientProfile(data, spentAmount = 0) {
+      const key = buildClientKey(data.name, data.phone);
+      const profile = {
+        key,
+        name: data.name.trim(),
+        phone: data.phone.trim(),
+        street: (data.street || '').trim(),
+        number: (data.number || '').trim(),
+        neighborhood: (data.neighborhood || '').trim()
+      };
+      appState.currentClient = profile;
+
+      const idx = appState.clients.findIndex(c => c.key === key);
+      if (idx >= 0) {
+        appState.clients[idx] = {
+          ...appState.clients[idx],
+          ...profile,
+          ordersCount: (appState.clients[idx].ordersCount || 0) + (spentAmount > 0 ? 1 : 0),
+          totalSpent: (appState.clients[idx].totalSpent || 0) + spentAmount,
+          lastActivity: new Date().toLocaleDateString('pt-BR')
+        };
+      } else {
+        appState.clients.unshift({
+          ...profile,
+          ordersCount: spentAmount > 0 ? 1 : 0,
+          totalSpent: spentAmount,
+          lastActivity: new Date().toLocaleDateString('pt-BR')
+        });
+      }
+      updateActiveClientBadge();
+      return key;
+    }
+
+    function updateActiveClientBadge() {
+      const pill = document.getElementById('active-client-pill');
+      if (appState.currentClient && appState.currentClient.name) {
+        pill.textContent = appState.currentClient.name;
+        pill.classList.remove('hidden');
+      } else {
+        pill.classList.add('hidden');
+      }
+    }
+
+    function submitBuyOrder(e) {
+      e.preventDefault();
+      const name = document.getElementById('buy-name').value.trim();
+      const phone = document.getElementById('buy-phone').value.trim();
+      const street = document.getElementById('buy-street').value.trim();
+      const number = document.getElementById('buy-number').value.trim();
+      const neighborhood = document.getElementById('buy-neighborhood').value.trim();
+      const troco = document.getElementById('buy-troco').value.trim();
+
+      const payment = appState.buy.payment;
+      const qty = appState.buy.qty;
+      const unitPrice = getUnitRefillPrice(payment);
+      const subtotal = unitPrice * qty;
+      const fee = appState.buy.deliveryMode === 'entrega' ? (Number(appState.pricing.deliveryFee) || 5) : 0;
+      const total = subtotal + fee;
+
+      const clientKey = upsertClientProfile({ name, phone, street, number, neighborhood }, total);
+
+      appState.pricing.stockP13 = Math.max(0, (Number(appState.pricing.stockP13) || 0) - qty);
+      appState.pricing.cashInflow = Number(((Number(appState.pricing.cashInflow) || 0) + total).toFixed(2));
+
+      const paymentLabel = payment === 'cartao' ? 'Cartão' : payment === 'pix' ? 'Pix' : 'Dinheiro';
+      const modeLabel = appState.buy.deliveryMode === 'entrega' ? `Entrega (+ ${formatBRL(fee)})` : 'Retirada (R$ 0,00)';
+
+      appState.orders.unshift({
+        id: Date.now(),
+        clientKey,
+        clientName: name,
+        clientPhone: phone,
+        date: new Date().toLocaleDateString('pt-BR'),
+        qty,
+        paymentLabel,
+        modeLabel,
+        total,
+        address: appState.buy.deliveryMode === 'entrega' ? `${street}, ${number} - ${neighborhood}` : 'Retirada na loja'
+      });
+
+      const used = getDaysDiff(appState.estimator.installDate, todayISO());
+      if (used >= 5 && used <= 180) {
+        appState.estimator.cycles.push({ days: used, date: new Date().toLocaleDateString('pt-BR') });
+      }
+      appState.estimator.installDate = todayISO();
+      appState.estimator.lastCriticalAlertKey = '';
+
+      saveAppState();
+      syncAllUI();
+
+      let msg = `*PEDIDO RECARGA P13 - NINHO GÁS*\n`;
+      msg += `*Quantidade:* ${qty}x Recarga P13\n`;
+      msg += `*Modalidade:* ${modeLabel}\n`;
+      msg += `*Pagamento:* ${paymentLabel}${payment === 'dinheiro' && troco ? ` (${troco})` : ''}\n`;
+      msg += `*Total:* ${formatBRL(total)}\n\n`;
+      msg += `*Cliente:* ${name}\n`;
+      msg += `*Telefone:* ${phone}\n`;
+      if (appState.buy.deliveryMode === 'entrega') {
+        msg += `*Endereço:* ${street}, ${number} - ${neighborhood}`;
+      }
+
+      showToast("Pedido registrado! Abrindo WhatsApp Business...");
+      setTimeout(() => openWhatsAppBusiness(msg), 350);
+    }
+
+    function fillProfileInputs() {
+      document.getElementById('profile-name').value = appState.currentClient.name || '';
+      document.getElementById('profile-phone').value = appState.currentClient.phone || '';
+      document.getElementById('profile-street').value = appState.currentClient.street || '';
+      document.getElementById('profile-number').value = appState.currentClient.number || '';
+      document.getElementById('profile-neighborhood').value = appState.currentClient.neighborhood || '';
+    }
+
+    function savePersonalProfile() {
+      const name = document.getElementById('profile-name').value.trim();
+      const phone = document.getElementById('profile-phone').value.trim();
+      const street = document.getElementById('profile-street').value.trim();
+      const number = document.getElementById('profile-number').value.trim();
+      const neighborhood = document.getElementById('profile-neighborhood').value.trim();
+
+      if (!name && !phone) {
+        showToast("Informe seu nome ou telefone para salvar.");
+        return;
+      }
+      upsertClientProfile({ name, phone, street, number, neighborhood }, 0);
+      saveAppState();
+      renderClientHistory();
+      showToast("Seus dados foram salvos!");
+    }
+
+    function renderClientHistory() {
+      const listEl = document.getElementById('client-history-list');
+      const idEl = document.getElementById('history-client-identity');
+      const key = buildClientKey(appState.currentClient.name, appState.currentClient.phone);
+
+      if (!appState.currentClient.name && !appState.currentClient.phone) {
+        idEl.textContent = "Preencha seus dados para ver seu histórico individual.";
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-500">Nenhum cliente identificado neste perfil ainda.</div>`;
+        return;
+      }
+
+      idEl.textContent = `Cliente: ${appState.currentClient.name || 'Sem nome'} • ${appState.currentClient.phone || ''}`;
+      const myOrders = appState.orders.filter(o => o.clientKey === key);
+
+      if (myOrders.length === 0) {
+        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center border border-slate-200 text-xs text-slate-500">Você ainda não possui compras registradas neste cadastro.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = myOrders.map(o => `
+        <div class="bg-white rounded-2xl p-3.5 border border-slate-200/80 shadow-xs space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-bold text-slate-400">${o.date}</span>
+            <span class="text-sm font-black text-emerald-600">${formatBRL(o.total)}</span>
+          </div>
+          <p class="text-xs font-black text-[#0f1f3d]">${o.qty}x Recarga P13 • ${o.paymentLabel}</p>
+          <p class="text-[11px] text-slate-500">${o.modeLabel} — ${o.address}</p>
+          <button type="button" data-reorder-qty="${o.qty}" class="w-full mt-1.5 py-2 rounded-xl bg-yellow-400/25 text-[#0f1f3d] font-black text-xs hover:bg-yellow-400/40 transition">
+            Repetir Recarga
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function computeBaseDays() {
+      let d = 60 - (Number(appState.estimator.people || 3) * 5);
+      if (appState.estimator.freq === 'low') d += 10;
+      if (appState.estimator.freq === 'high') d -= 8;
+      return Math.max(15, Math.min(90, Math.round(d)));
+    }
+
+    function recalculateEstimator() {
+      const base = computeBaseDays();
+      const cycles = appState.estimator.cycles || [];
+      if (cycles.length === 0) {
+        appState.estimator.estimatedDays = base;
+      } else {
+        const sum = cycles.reduce((acc, c) => acc + c.days, 0);
+        const avgReal = sum / cycles.length;
+        appState.estimator.estimatedDays = Math.round(avgReal * 0.8 + base * 0.2);
+      }
+      saveAppState();
+      syncEstimatorUI();
+    }
+
+    function syncEstimatorUI() {
+      const totalDays = appState.estimator.estimatedDays || 45;
+      const usedDays = Math.max(0, getDaysDiff(appState.estimator.installDate, todayISO()));
+      const leftDays = Math.max(0, totalDays - usedDays);
+      const pct = Math.max(0, Math.min(100, Math.round((leftDays / totalDays) * 100)));
+
+      const endObj = new Date(appState.estimator.installDate + 'T12:00:00');
+      endObj.setDate(endObj.getDate() + totalDays);
+      const endStr = endObj.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' });
+
+      document.getElementById('home-est-days').textContent = `${totalDays} dias`;
+      document.getElementById('home-est-sub').textContent = `Restam ~${leftDays}d • Fim ${endStr}`;
+      document.getElementById('pct-closed-value').textContent = `${pct}%`;
+
+      document.getElementById('pct-detail-left').textContent = `~${leftDays} dias`;
+      document.getElementById('pct-detail-used').textContent = `${usedDays} dias`;
+      document.getElementById('pct-detail-avg').textContent = `${totalDays} dias`;
+      document.getElementById('pct-detail-date').textContent = endStr;
+
+      document.getElementById('est-gauge-pct').textContent = `${pct}%`;
+      document.getElementById('est-gauge-left').textContent = `~${leftDays} dias`;
+      document.getElementById('est-gauge-date').textContent = `Fim: ${endStr}`;
+      document.getElementById('est-days-used').textContent = `${usedDays} dias`;
+      document.getElementById('est-days-avg').textContent = `${totalDays} dias`;
+      document.getElementById('est-cycles-count').textContent = (appState.estimator.cycles || []).length;
+
+      const circumference = 351.86;
+      const circle = document.getElementById('est-gauge-circle');
+      circle.style.strokeDashoffset = circumference - (circumference * pct) / 100;
+
+      const banner = document.getElementById('critical-banner');
+      if (pct <= 15 || leftDays <= 5) {
+        circle.style.stroke = '#dc2626';
+        banner.classList.remove('hidden');
+        document.getElementById('critical-banner-text').textContent = `Restam ~${leftDays} dias (${pct}%) até ${endStr}.`;
+
+        const alertKey = `${appState.estimator.installDate}_${totalDays}`;
+        if (appState.estimator.lastCriticalAlertKey !== alertKey) {
+          appState.estimator.lastCriticalAlertKey = alertKey;
+          addNotification("Estimativa de Gás em Alerta", `Sua recarga P13 está em ${pct}% (~${leftDays} dias restantes, previsão ${endStr}). Hora de planejar sua recarga!`, "estimativa");
+          saveAppState();
+        }
+      } else if (pct <= 40) {
+        circle.style.stroke = '#eab308';
+        banner.classList.add('hidden');
+      } else {
+        circle.style.stroke = '#10b981';
+        banner.classList.add('hidden');
+      }
+
+      document.getElementById('est-people').value = appState.estimator.people;
+      document.getElementById('est-people-label').textContent = `${appState.estimator.people} ${appState.estimator.people == 1 ? 'pessoa' : 'pessoas'}`;
+      document.getElementById('est-freq').value = appState.estimator.freq;
+      document.getElementById('est-install-date').value = appState.estimator.installDate;
+    }
+
+    function seedInitialNotificationIfNeeded() {
+      if (appState.notifications.length === 0) {
+        const total = appState.estimator.estimatedDays || 45;
+        appState.notifications.push({
+          id: 'init_est_' + Date.now(),
+          title: 'Estimativa de Consumo Ativa',
+          body: `Seu gás P13 tem estimativa inicial de ${total} dias. Mantenha o acompanhamento para evitar surpresas!`,
+          type: 'estimativa',
+          read: false,
+          date: new Date().toLocaleDateString('pt-BR')
+        });
+        if (appState.promo.active && appState.promo.text) {
+          appState.notifications.unshift({
+            id: 'init_promo_' + Date.now(),
+            title: 'Conferir Promoção Ninho Gás',
+            body: appState.promo.text,
+            type: 'promocao',
+            read: false,
+            date: new Date().toLocaleDateString('pt-BR')
+          });
+        }
+        saveAppState();
+      }
+    }
+
+    function addNotification(title, body, type = 'estimativa') {
+      appState.notifications.unshift({
+        id: 'notif_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+        title,
+        body,
+        type,
+        read: false,
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+      if (appState.notifications.length > 25) appState.notifications.pop();
+    }
+
+    function renderNotificationsUI() {
+      const unreadCount = appState.notifications.filter(n => !n.read).length;
+      const badge = document.getElementById('bell-badge');
+      if (unreadCount > 0) {
+        badge.textContent = unreadCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+
+      const listEl = document.getElementById('notifications-list');
+      if (appState.notifications.length === 0) {
+        listEl.innerHTML = `<p class="text-slate-400 italic text-center py-3">Nenhuma notificação no momento.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = appState.notifications.map(n => `
+        <button type="button" data-notif-id="${n.id}" data-notif-type="${n.type}" class="w-full text-left p-2.5 rounded-xl border transition ${n.read ? 'bg-slate-50 border-slate-100 opacity-75' : 'bg-yellow-50/80 border-yellow-300'}">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-black text-[#0f1f3d] flex items-center gap-1.5">
+              <i class="fa-solid ${n.type === 'promocao' ? 'fa-tag text-amber-600' : 'fa-fire-flame-curved text-red-500'}"></i>
+              ${n.title}
+            </span>
+            <span class="text-[10px] text-slate-400 font-bold">${n.date}</span>
+          </div>
+          <p class="text-slate-600 mt-1 leading-snug">${n.body}</p>
+          <span class="text-[10px] font-extrabold text-[#0f1f3d] mt-1 inline-block">
+            ${n.type === 'promocao' ? 'Conferir promoções →' : 'Ver estimativa →'}
+          </span>
+        </button>
+      `).join('');
+    }
+
+    function renderPromosScreen() {
+      const container = document.getElementById('promos-list');
+      const cards = [];
+      if (appState.promo.active && appState.promo.text) {
+        cards.push(`
+          <div class="bg-[#0f1f3d] text-white rounded-2xl p-4 border-b-4 border-yellow-400 shadow-sm space-y-2">
+            <span class="bg-yellow-400 text-[#0f1f3d] text-[10px] font-black px-2.5 py-0.5 rounded-full uppercase">Promoção Ativa</span>
+            <h3 class="text-sm font-black text-yellow-400">Conferir Promoção Ninho Gás</h3>
+            <p class="text-xs text-slate-100 leading-relaxed">${appState.promo.text}</p>
+            <button type="button" data-action="open-buy" class="mt-1 bg-yellow-400 text-[#0f1f3d] font-black text-xs px-4 py-2 rounded-xl">
+              Fazer Compra Agora
+            </button>
+          </div>
+        `);
+      }
+      cards.push(`
+        <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-1.5">
+          <h3 class="text-xs font-black text-[#0f1f3d]">Tabela Oficial Recarga P13</h3>
+          <p class="text-xs text-slate-600">• Dinheiro / Pix: <strong>${formatBRL(appState.pricing.cashPrice)}</strong></p>
+          <p class="text-xs text-slate-600">• Cartão: <strong>${formatBRL(appState.pricing.cardPrice)}</strong></p>
+          <p class="text-xs text-slate-600">• Entrega: <strong>+ ${formatBRL(appState.pricing.deliveryFee)}</strong> | Retirada: <strong>R$ 0,00</strong></p>
+        </div>
+      `);
+      container.innerHTML = cards.join('');
+    }
+
+    function generateAnaReply(msg) {
+      const lower = msg.toLowerCase();
+      if (lower.includes('pedir') || lower.includes('comprar') || lower.includes('quero recarga') || lower.includes('fazer pedido')) {
+        return `Posso abrir sua tela de Fazer compra agora ou enviar direto no WhatsApp (19) 98914-8816! Recarga P13 sai a ${formatBRL(appState.pricing.cashPrice)} no dinheiro ou ${formatBRL(appState.pricing.cardPrice)} no cartão (+ ${formatBRL(appState.pricing.deliveryFee)} na entrega).`;
+      }
+      for (const item of appState.ana.knowledge) {
+        const matched = item.keywords.some(kw => lower.includes(kw.trim().toLowerCase()));
+        if (matched) return item.answer;
+      }
+      const learnedMatch = appState.ana.learnedFromClients.find(l => l.learnedReply && msg.toLowerCase().split(' ').some(w => w.length > 3 && l.question.toLowerCase().includes(w)));
+      if (learnedMatch) return learnedMatch.learnedReply;
+
+      appState.ana.learnedFromClients.unshift({
+        id: 'learn_' + Date.now(),
+        question: msg,
+        learnedReply: '',
+        date: new Date().toLocaleDateString('pt-BR')
+      });
+      if (appState.ana.learnedFromClients.length > 30) appState.ana.learnedFromClients.pop();
+
+      return `Anotei sua dúvida ("${msg}") para eu aprender ainda melhor! Enquanto isso, a recarga P13 custa ${formatBRL(appState.pricing.cashPrice)} no dinheiro ou ${formatBRL(appState.pricing.cardPrice)} no cartão (entrega + ${formatBRL(appState.pricing.deliveryFee)}). Se preferir, fale no WhatsApp (19) 98914-8816.`;
+    }
+
+    function renderAnaMessages() {
+      const box = document.getElementById('ana-messages');
+      box.innerHTML = appState.ana.history.map(m => `
+        <div class="flex ${m.from === 'client' ? 'justify-end' : 'justify-start'}">
+          <div class="max-w-[82%] px-3.5 py-2.5 rounded-2xl leading-snug ${m.from === 'client' ? 'bg-[#0f1f3d] text-white font-semibold' : 'bg-slate-100 text-[#0f1f3d] font-medium'}">
+            ${m.text}
+          </div>
+        </div>
+      `).join('');
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function renderAdminScreen() {
+      document.getElementById('admin-cash').textContent = formatBRL(Number(appState.pricing.cashInflow) || 0);
+      document.getElementById('admin-sales-count').textContent = `${appState.orders.length} ${appState.orders.length === 1 ? 'venda' : 'vendas'}`;
+      document.getElementById('admin-stock').textContent = `${appState.pricing.stockP13} un.`;
+
+      document.getElementById('adm-price-cash').value = appState.pricing.cashPrice;
+      document.getElementById('adm-price-card').value = appState.pricing.cardPrice;
+      document.getElementById('adm-delivery-fee').value = appState.pricing.deliveryFee;
+      document.getElementById('adm-promo-text').value = appState.promo.text || '';
+      document.getElementById('adm-promo-active').checked = !!appState.promo.active;
+
+      const kList = document.getElementById('adm-ana-knowledge-list');
+      kList.innerHTML = appState.ana.knowledge.map((k, i) => `
+        <div class="bg-slate-50 p-2 rounded-xl border border-slate-200/70 flex items-start justify-between gap-2">
+          <div>
+            <p class="font-black text-[#0f1f3d]">[${k.keywords.join(', ')}]</p>
+            <p class="text-slate-600">${k.answer}</p>
+          </div>
+          <button type="button" data-remove-knowledge="${i}" class="text-red-500 text-xs font-bold">✕</button>
+        </div>
+      `).join('');
+
+      const lList = document.getElementById('adm-ana-learned-list');
+      if (appState.ana.learnedFromClients.length === 0) {
+        lList.innerHTML = `<p class="text-slate-400 italic">Nenhuma mensagem pendente de aprendizado.</p>`;
+      } else {
+        lList.innerHTML = appState.ana.learnedFromClients.map(item => `
+          <div class="bg-amber-50/70 p-2 rounded-xl border border-amber-200 flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <p class="font-bold text-[#0f1f3d] truncate">"${item.question}"</p>
+              <p class="text-[10px] text-slate-500">${item.learnedReply ? 'Aprendido: ' + item.learnedReply : 'Aguardando ensino (' + item.date + ')'}</p>
+            </div>
+            <button type="button" data-teach-id="${item.id}" class="bg-[#0f1f3d] text-yellow-400 text-[10px] font-black px-2.5 py-1 rounded-lg shrink-0">
+              Ensinar
+            </button>
+          </div>
+        `).join('');
+      }
+
+      const cList = document.getElementById('adm-clients-list');
+      document.getElementById('adm-clients-count').textContent = appState.clients.length;
+      if (appState.clients.length === 0) {
+        cList.innerHTML = `<p class="text-slate-400 italic">Nenhum cliente cadastrado ainda.</p>`;
+      } else {
+        cList.innerHTML = appState.clients.map(c => `
+          <div class="bg-slate-50 p-2.5 rounded-xl border border-slate-200/70">
+            <div class="flex justify-between font-black text-[#0f1f3d]">
+              <span>${c.name || 'Sem nome'}</span>
+              <span class="text-emerald-700">${formatBRL(c.totalSpent || 0)}</span>
+            </div>
+            <p class="text-slate-600">Tel: ${c.phone || '-'}</p>
+            <p class="text-slate-500">${c.street ? `${c.street}, ${c.number} - ${c.neighborhood}` : 'Sem endereço salvo'}</p>
+          </div>
+        `).join('');
+      }
+    }
+
+    function syncAllUI() {
+      updateActiveClientBadge();
+      updateBuyCalculation();
+      syncEstimatorUI();
+      renderNotificationsUI();
+
+      const promoTitle = document.getElementById('home-promo-title');
+      const promoDesc = document.getElementById('home-promo-desc');
+      if (appState.promo.active && appState.promo.text) {
+        promoTitle.textContent = "Promoção Ativa • Conferir";
+        promoDesc.textContent = appState.promo.text;
+      } else {
+        promoTitle.textContent = "Conferir Promoções";
+        promoDesc.textContent = "Veja ofertas e valores da recarga P13";
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadAppState();
+      document.getElementById('ana-home-photo').src = ANA_AVATAR_SVG;
+      document.getElementById('ana-chat-photo').src = ANA_AVATAR_SVG;
+      seedInitialNotificationIfNeeded();
+      syncAllUI();
+
+      document.addEventListener('click', (e) => {
+        const screenBtn = e.target.closest('[data-screen]');
+        if (screenBtn) {
+          switchScreen(screenBtn.getAttribute('data-screen'));
+          return;
+        }
+
+        const actionBtn = e.target.closest('[data-action]');
+        if (actionBtn) {
+          const act = actionBtn.getAttribute('data-action');
+          if (act === 'open-buy') openBuyScreen();
+          if (act === 'open-whatsapp') openWhatsAppBusiness();
+          return;
+        }
+
+        const anaQuickBtn = e.target.closest('[data-ana-quick]');
+        if (anaQuickBtn) {
+          const q = anaQuickBtn.getAttribute('data-ana-quick');
+          document.getElementById('ana-input').value = q;
+          document.getElementById('ana-form').dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
+          return;
+        }
+
+        const reorderBtn = e.target.closest('[data-reorder-qty]');
+        if (reorderBtn) {
+          appState.buy.qty = parseInt(reorderBtn.getAttribute('data-reorder-qty'), 10) || 1;
+          saveAppState();
+          openBuyScreen();
+          return;
+        }
+
+        const notifBtn = e.target.closest('[data-notif-id]');
+        if (notifBtn) {
+          const id = notifBtn.getAttribute('data-notif-id');
+          const type = notifBtn.getAttribute('data-notif-type');
+          const item = appState.notifications.find(n => n.id === id);
+          if (item) item.read = true;
+          saveAppState();
+          renderNotificationsUI();
+          document.getElementById('notifications-panel').classList.add('hidden');
+          switchScreen(type === 'promocao' ? 'promocoes' : 'estimativa');
+          return;
+        }
+
+        const stockBtn = e.target.closest('[data-stock-delta]');
+        if (stockBtn) {
+          const delta = parseInt(stockBtn.getAttribute('data-stock-delta'), 10);
+          appState.pricing.stockP13 = Math.max(0, (Number(appState.pricing.stockP13) || 0) + delta);
+          saveAppState();
+          syncAllUI();
+          renderAdminScreen();
+          showToast(`Estoque P13: ${appState.pricing.stockP13} un.`);
+          return;
+        }
+
+        const remKnowBtn = e.target.closest('[data-remove-knowledge]');
+        if (remKnowBtn) {
+          const idx = parseInt(remKnowBtn.getAttribute('data-remove-knowledge'), 10);
+          appState.ana.knowledge.splice(idx, 1);
+          saveAppState();
+          renderAdminScreen();
+          return;
+        }
+
+        const teachBtn = e.target.closest('[data-teach-id]');
+        if (teachBtn) {
+          const id = teachBtn.getAttribute('data-teach-id');
+          const reply = prompt("Digite a resposta que a ANA deve aprender para essa dúvida:");
+          if (!reply || !reply.trim()) return;
+          const item = appState.ana.learnedFromClients.find(x => x.id === id);
+          if (item) {
+            item.learnedReply = reply.trim();
+            appState.ana.knowledge.unshift({
+              keywords: item.question.toLowerCase().split(/\s+/).filter(w => w.length > 3).slice(0, 4),
+              answer: reply.trim()
+            });
+          }
+          saveAppState();
+          renderAdminScreen();
+          showToast("ANA aprendeu a resposta!");
+          return;
+        }
+      });
+
+      document.getElementById('btn-toggle-bell').addEventListener('click', () => {
+        const panel = document.getElementById('notifications-panel');
+        const willOpen = panel.classList.contains('hidden');
+        panel.classList.toggle('hidden');
+        if (willOpen) {
+          appState.notifications.forEach(n => n.read = true);
+          saveAppState();
+          renderNotificationsUI();
+        }
+      });
+
+      document.getElementById('btn-mark-all-read').addEventListener('click', () => {
+        appState.notifications.forEach(n => n.read = true);
+        saveAppState();
+        renderNotificationsUI();
+        showToast("Notificações marcadas como lidas.");
+      });
+
+      document.getElementById('btn-clear-read').addEventListener('click', () => {
+        appState.notifications = appState.notifications.filter(n => !n.read);
+        saveAppState();
+        renderNotificationsUI();
+        showToast("Notificações lidas removidas.");
+      });
+
+      document.getElementById('btn-cylinder-icon').addEventListener('click', (e) => {
+        e.stopPropagation();
+        showToast("Botijão P13 Ninho Gás • Toque na % para abrir os detalhes!");
+      });
+
+      document.getElementById('btn-toggle-pct').addEventListener('click', () => {
+        document.getElementById('pct-expanded-box').classList.toggle('hidden');
+      });
+
+      document.getElementById('btn-qty-minus').addEventListener('click', () => changeBuyQty(-1));
+      document.getElementById('btn-qty-plus').addEventListener('click', () => changeBuyQty(1));
+      document.getElementById('btn-mode-entrega').addEventListener('click', () => setDeliveryMode('entrega'));
+      document.getElementById('btn-mode-retirada').addEventListener('click', () => setDeliveryMode('retirada'));
+
+      document.getElementById('buy-payment').addEventListener('change', (e) => {
+        appState.buy.payment = e.target.value;
+        document.getElementById('buy-troco-wrap').classList.toggle('hidden', appState.buy.payment !== 'dinheiro');
+        saveAppState();
+        updateBuyCalculation();
+      });
+
+      document.getElementById('buy-form').addEventListener('submit', submitBuyOrder);
+
+      document.getElementById('btn-swap-cylinder').addEventListener('click', () => {
+        const used = getDaysDiff(appState.estimator.installDate, todayISO());
+        if (used >= 5 && used <= 180) {
+          appState.estimator.cycles.push({ days: used, date: new Date().toLocaleDateString('pt-BR') });
+          showToast(`Estimativa calibrada com ciclo de ${used} dias!`);
+        } else {
+          showToast("Nova recarga iniciada hoje!");
+        }
+        appState.estimator.installDate = todayISO();
+        appState.estimator.lastCriticalAlertKey = '';
+        recalculateEstimator();
+      });
+
+      document.getElementById('est-people').addEventListener('input', (e) => {
+        appState.estimator.people = parseInt(e.target.value, 10);
+        document.getElementById('est-people-label').textContent = `${appState.estimator.people} ${appState.estimator.people == 1 ? 'pessoa' : 'pessoas'}`;
+        recalculateEstimator();
+      });
+
+      document.getElementById('est-freq').addEventListener('change', (e) => {
+        appState.estimator.freq = e.target.value;
+        recalculateEstimator();
+      });
+
+      document.getElementById('est-install-date').addEventListener('change', (e) => {
+        if (!e.target.value) return;
+        appState.estimator.installDate = e.target.value;
+        appState.estimator.lastCriticalAlertKey = '';
+        recalculateEstimator();
+        showToast("Data de instalação atualizada!");
+      });
+
+      document.getElementById('btn-save-profile').addEventListener('click', savePersonalProfile);
+
+      document.getElementById('ana-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('ana-input');
+        const userText = input.value.trim();
+        if (!userText) return;
+        appState.ana.history.push({ from: 'client', text: userText });
+        appState.ana.history.push({ from: 'ana', text: generateAnaReply(userText) });
+        input.value = '';
+        saveAppState();
+        renderAnaMessages();
+      });
+
+      document.getElementById('nav-admin').addEventListener('click', () => {
+        if (appState.admin.unlocked) {
+          switchScreen('admin');
+          return;
+        }
+        document.getElementById('admin-pin-input').value = '';
+        document.getElementById('admin-pin-error').classList.add('hidden');
+        document.getElementById('admin-pin-modal').classList.remove('hidden');
+        setTimeout(() => document.getElementById('admin-pin-input').focus(), 80);
+      });
+
+      document.getElementById('btn-cancel-pin').addEventListener('click', () => {
+        document.getElementById('admin-pin-modal').classList.add('hidden');
+      });
+
+      document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const typed = document.getElementById('admin-pin-input').value.trim();
+        if (typed === appState.admin.pin) {
+          appState.admin.unlocked = true;
+          document.getElementById('admin-pin-modal').classList.add('hidden');
+          switchScreen('admin');
+          showToast("Painel Admin desbloqueado!");
+        } else {
+          document.getElementById('admin-pin-error').classList.remove('hidden');
+        }
+      });
+
+      document.getElementById('btn-lock-admin').addEventListener('click', () => {
+        appState.admin.unlocked = false;
+        switchScreen('inicio');
+        showToast("Painel Admin bloqueado.");
+      });
+
+      document.getElementById('btn-save-admin-pricing').addEventListener('click', () => {
+        const cash = parseFloat(document.getElementById('adm-price-cash').value);
+        const card = parseFloat(document.getElementById('adm-price-card').value);
+        const fee = parseFloat(document.getElementById('adm-delivery-fee').value);
+        const promoText = document.getElementById('adm-promo-text').value.trim();
+        const promoActive = document.getElementById('adm-promo-active').checked;
+
+        if (!isNaN(cash) && cash > 0) appState.pricing.cashPrice = cash;
+        if (!isNaN(card) && card > 0) appState.pricing.cardPrice = card;
+        if (!isNaN(fee) && fee >= 0) appState.pricing.deliveryFee = fee;
+
+        const promoChanged = appState.promo.text !== promoText || appState.promo.active !== promoActive;
+        appState.promo.text = promoText;
+        appState.promo.active = promoActive;
+
+        if (promoActive && promoText && promoChanged) {
+          addNotification("Nova Promoção Ninho Gás!", promoText, "promocao");
+        }
+
+        saveAppState();
+        syncAllUI();
+        renderAdminScreen();
+        showToast("Valores e promoções salvos!");
+      });
+
+      document.getElementById('btn-add-ana-knowledge').addEventListener('click', () => {
+        const kwRaw = document.getElementById('adm-ana-keywords').value.trim();
+        const answer = document.getElementById('adm-ana-answer').value.trim();
+        if (!kwRaw || !answer) {
+          showToast("Preencha palavras-chave e resposta.");
+          return;
+        }
+        const keywords = kwRaw.split(',').map(k => k.trim()).filter(Boolean);
+        appState.ana.knowledge.unshift({ keywords, answer });
+        document.getElementById('adm-ana-keywords').value = '';
+        document.getElementById('adm-ana-answer').value = '';
+        saveAppState();
+        renderAdminScreen();
+        showToast("Resposta adicionada à ANA!");
+      });
+
+      document.getElementById('btn-save-admin-pin').addEventListener('click', () => {
+        const newPin = document.getElementById('adm-new-pin').value.trim();
+        if (newPin.length < 3) {
+          showToast("A senha deve ter pelo menos 3 caracteres.");
+          return;
+        }
+        appState.admin.pin = newPin;
+        document.getElementById('adm-new-pin').value = '';
+        saveAppState();
+        showToast("Senha do Admin alterada com sucesso!");
+      });
+    });
+  </script>
+</body>
+</html>

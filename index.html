@@ -1,4 +1,5 @@
-<!DOCTYPE html>
+
+    <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
@@ -49,12 +50,8 @@
         <p id="critical-banner-text" class="text-xs text-red-100">Estimativa crítica detectada.</p>
       </div>
     </div>
-    <button type="button" data-action="open-buy" class="bg-white text-red-600 font-extrabold text-xs px-3 py-1.5 rounded-lg shadow shrink-0 active:scale-95 transition">
-      Comprar
-    </button>
-  </div>
-
-  <header class="bg-white px-4 pt-3.5 pb-3 border-b border-slate-200/80 sticky top-0 z-40">
+    <button type="button" data-action="open-buy" class="bg-white text-red-600 font-extrabold text-
+        <header class="bg-white px-4 pt-3.5 pb-3 border-b border-slate-200/80 sticky top-0 z-40">
     <div class="flex items-center justify-between gap-2">
       <button type="button" data-screen="inicio" class="flex items-center gap-2.5 text-left group">
         <div class="w-11 h-11 rounded-2xl bg-[#f8fafc] border border-yellow-400/60 flex items-center justify-center shadow-xs shrink-0 p-1">
@@ -229,8 +226,7 @@
       </span>
     </section>
   </main>
-
-  <main id="screen-comprar" class="hidden p-3.5 space-y-3.5 fade-in">
+    <main id="screen-comprar" class="hidden p-3.5 space-y-3.5 fade-in">
     <div class="flex items-center justify-between">
       <h2 class="text-base font-black text-[#0f1f3d] flex items-center gap-2">
         <i class="fa-solid fa-cart-shopping text-yellow-500"></i> Recarga de Gás P13
@@ -326,8 +322,7 @@
       </button>
     </form>
   </main>
-
-  <main id="screen-estimativa" class="hidden p-3.5 space-y-3.5 fade-in">
+    <main id="screen-estimativa" class="hidden p-3.5 space-y-3.5 fade-in">
     <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs text-center">
       <div class="flex items-center justify-between mb-2">
         <span class="text-xs font-black text-[#0f1f3d] uppercase">Estimativa de Consumo P13</span>
@@ -460,13 +455,13 @@
       <i class="fa-solid fa-tags text-yellow-500"></i> Conferir Promoções
     </h2>
     <div id="promos-list" class="space-y-3"></div>
-  </main>
-
-  <main id="screen-admin" class="hidden p-3.5 space-y-3.5 fade-in">
+        </main>
+          <main id="screen-admin" class="hidden p-3.5 space-y-3.5 fade-in">
     <div class="bg-[#0f1f3d] text-white rounded-2xl p-4 border-b-4 border-yellow-400 flex items-center justify-between">
       <div>
         <span class="text-[10px] font-black uppercase text-yellow-400">Área Restrita • Ninho Gás</span>
         <h2 class="text-base font-black">Painel Administrador</h2>
+        <p id="admin-uid-status" class="text-[10px] text-slate-300 mt-0.5">Firebase Auth ativo</p>
       </div>
       <button type="button" id="btn-lock-admin" class="bg-white/10 hover:bg-red-500/80 text-white text-xs font-bold px-3 py-1.5 rounded-xl transition">
         Trancar
@@ -545,9 +540,9 @@
     </div>
 
     <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-2">
-      <h3 class="text-xs font-black text-[#0f1f3d] uppercase">Alterar Senha do Admin (Padrão: 1234)</h3>
+      <h3 class="text-xs font-black text-[#0f1f3d] uppercase">Alterar PIN Local de Contingência (Padrão: 1234)</h3>
       <div class="flex gap-2">
-        <input type="password" id="adm-new-pin" placeholder="Nova senha" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
+        <input type="password" id="adm-new-pin" placeholder="Novo PIN" class="flex-1 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-bold" />
         <button type="button" id="btn-save-admin-pin" class="bg-[#0f1f3d] text-yellow-400 font-black text-xs px-4 py-2 rounded-xl">Alterar</button>
       </div>
     </div>
@@ -565,14 +560,15 @@
           <i class="fa-solid fa-lock"></i>
         </div>
         <h3 class="text-sm font-black text-[#0f1f3d] mt-2">Acesso Administrador</h3>
-        <p class="text-[11px] text-slate-500">Senha inicial: 1234</p>
+        <p class="text-[11px] text-slate-500">Entre com e-mail e senha do Admin ou PIN local</p>
       </div>
       <form id="admin-pin-form" class="space-y-2.5">
-        <input type="password" id="admin-pin-input" required placeholder="Digite a senha" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center font-black tracking-widest text-xs focus:outline-none focus:border-[#0f1f3d]" />
-        <p id="admin-pin-error" class="hidden text-[11px] text-red-600 font-bold text-center">Senha incorreta!</p>
+        <input type="email" id="admin-email-input" placeholder="E-mail do Admin (opcional p/ PIN)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-semibold focus:outline-none focus:border-[#0f1f3d]" />
+        <input type="password" id="admin-pin-input" required placeholder="Senha Firebase ou PIN (1234)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-center font-black tracking-wider text-xs focus:outline-none focus:border-[#0f1f3d]" />
+        <p id="admin-pin-error" class="hidden text-[11px] text-red-600 font-bold text-center">Credenciais incorretas!</p>
         <div class="grid grid-cols-2 gap-2 pt-1">
           <button type="button" id="btn-cancel-pin" class="py-2 rounded-xl bg-slate-100 text-slate-700 font-bold text-xs">Cancelar</button>
-          <button type="submit" class="py-2 rounded-xl bg-[#0f1f3d] text-yellow-400 font-black text-xs">Entrar</button>
+          <button type="submit" id="btn-submit-admin-auth" class="py-2 rounded-xl bg-[#0f1f3d] text-yellow-400 font-black text-xs">Entrar</button>
         </div>
       </form>
     </div>
@@ -606,9 +602,44 @@
   <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-[#0f1f3d] text-white border border-yellow-400/60 text-xs font-bold px-4 py-2.5 rounded-2xl shadow-xl opacity-0 pointer-events-none transition-all duration-300 z-50 max-w-[90%] text-center">
     <span id="toast-text">Pronto!</span>
   </div>
+    <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      addDoc,
+      collection,
+      query,
+      orderBy,
+      limit,
+      onSnapshot,
+      runTransaction,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDjE5WwEzop3sNKABvmLOb-Lj-5jBLo70Q",
+      authDomain: "ninhogas20.firebaseapp.com",
+      projectId: "ninhogas20",
+      storageBucket: "ninhogas20.firebasestorage.app",
+      messagingSenderId: "65410911731",
+      appId: "1:65410911731:web:28c822ed2c545e6fc21686",
+      measurementId: "G-8K1VEYP2TY"
+    };
+
+    const ADMIN_UID = "CufF2ZbQrOa887uIzH9KkUMqWMw2";
     const WHATSAPP_BUSINESS = "5519989148816";
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
 
     const ANA_AVATAR_SVG = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240">
@@ -640,8 +671,7 @@
         <circle cx="116" cy="140" r="4" fill="#eab308"/>
       </svg>
     `);
-
-    function todayISO() {
+          function todayISO() {
       return new Date().toISOString().split('T')[0];
     }
 
@@ -663,7 +693,7 @@
         ],
         learnedFromClients: []
       },
-      admin: { pin: '1234', unlocked: false }
+      admin: { pin: '1234', unlocked: false, isFirebaseAdmin: false, email: '' }
     };
 
     function loadAppState() {
@@ -688,7 +718,9 @@
           },
           admin: {
             pin: (parsed.admin && parsed.admin.pin) ? parsed.admin.pin : '1234',
-            unlocked: false
+            unlocked: false,
+            isFirebaseAdmin: false,
+            email: (parsed.admin && parsed.admin.email) ? parsed.admin.email : ''
           }
         };
       } catch (e) {
@@ -725,7 +757,141 @@
       window.open(url, '_blank');
     }
 
-    function switchScreen(screenName) {
+    async function syncConfigToFirestore(notifyPromo = false) {
+      if (!appState.admin.isFirebaseAdmin) return;
+      try {
+        await setDoc(doc(db, "config", "geral"), {
+          pricing: {
+            cashPrice: Number(appState.pricing.cashPrice) || 110,
+            cardPrice: Number(appState.pricing.cardPrice) || 115,
+            deliveryFee: Number(appState.pricing.deliveryFee) || 5,
+            stockP13: Number(appState.pricing.stockP13) || 0,
+            cashInflow: Number(appState.pricing.cashInflow) || 0
+          },
+          promo: {
+            active: !!appState.promo.active,
+            text: appState.promo.text || "",
+            updatedAt: serverTimestamp(),
+            notified: !!notifyPromo
+          },
+          anaKnowledge: appState.ana.knowledge || []
+        }, { merge: true });
+      } catch (err) {
+        console.error("Erro ao sincronizar config no Firestore:", err);
+      }
+    }
+
+    async function syncClientToFirestore(clientObj) {
+      try {
+        await setDoc(doc(db, "clientes", clientObj.key), {
+          ...clientObj,
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+      } catch (err) {
+        console.warn("Cliente salvo localmente; Firestore:", err.message);
+      }
+    }
+
+    async function syncOrderAndStockToFirestore(orderObj, qty) {
+      const configRef = doc(db, "config", "geral");
+      try {
+        await runTransaction(db, async (tx) => {
+          const snap = await tx.get(configRef);
+          const curData = snap.exists() ? snap.data() : {};
+          const curPricing = curData.pricing || appState.pricing;
+          const nextStock = Math.max(0, (Number(curPricing.stockP13 ?? appState.pricing.stockP13) || 0) - qty);
+          const nextCash = Number(((Number(curPricing.cashInflow ?? appState.pricing.cashInflow) || 0) + Number(orderObj.total || 0)).toFixed(2));
+          tx.set(configRef, {
+            pricing: {
+              cashPrice: Number(curPricing.cashPrice ?? appState.pricing.cashPrice) || 110,
+              cardPrice: Number(curPricing.cardPrice ?? appState.pricing.cardPrice) || 115,
+              deliveryFee: Number(curPricing.deliveryFee ?? appState.pricing.deliveryFee) || 5,
+              stockP13: nextStock,
+              cashInflow: nextCash
+            }
+          }, { merge: true });
+        });
+        await addDoc(collection(db, "pedidos"), {
+          ...orderObj,
+          status: "aguardando",
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn("Pedido registrado localmente; Firestore:", err.message);
+      }
+    }
+
+    async function logAnaQuestionToFirestore(questionText) {
+      try {
+        await addDoc(collection(db, "ana_aprendizado"), {
+          question: questionText,
+          learnedReply: "",
+          date: new Date().toLocaleDateString('pt-BR'),
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn("Aprendizado salvo localmente:", err.message);
+      }
+    }
+
+    function attachFirestoreListeners() {
+      onSnapshot(doc(db, "config", "geral"), (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data();
+        const prevPromoText = appState.promo.text;
+        const prevPromoActive = appState.promo.active;
+
+        if (data.pricing) {
+          appState.pricing = { ...appState.pricing, ...data.pricing };
+        }
+        if (data.promo) {
+          appState.promo = {
+            active: !!data.promo.active,
+            text: data.promo.text || ""
+          };
+          if (
+            appState.promo.active &&
+            appState.promo.text &&
+            (appState.promo.text !== prevPromoText || appState.promo.active !== prevPromoActive)
+          ) {
+            addNotification("Nova Promoção Ninho Gás!", appState.promo.text, "promocao");
+          }
+        }
+        if (Array.isArray(data.anaKnowledge) && data.anaKnowledge.length > 0) {
+          appState.ana.knowledge = data.anaKnowledge;
+        }
+        saveAppState();
+        syncAllUI();
+        if (!document.getElementById('screen-admin').classList.contains('hidden')) {
+          renderAdminScreen();
+        }
+      });
+    }
+
+    function attachAdminRealtimeListeners() {
+      onSnapshot(query(collection(db, "pedidos"), orderBy("id", "desc"), limit(50)), (snap) => {
+        const remoteOrders = snap.docs.map(d => ({ docId: d.id, ...d.data() }));
+        if (remoteOrders.length > 0) {
+          appState.orders = remoteOrders;
+          saveAppState();
+          if (!document.getElementById('screen-admin').classList.contains('hidden')) {
+            renderAdminScreen();
+          }
+        }
+      });
+
+      onSnapshot(collection(db, "clientes"), (snap) => {
+        const remoteClients = snap.docs.map(d => d.data());
+        if (remoteClients.length > 0) {
+          appState.clients = remoteClients;
+          saveAppState();
+          if (!document.getElementById('screen-admin').classList.contains('hidden')) {
+            renderAdminScreen();
+          }
+        }
+      });
+      }
+          function switchScreen(screenName) {
       const screens = ['inicio', 'comprar', 'estimativa', 'historico', 'dados', 'ana', 'promocoes', 'admin'];
       screens.forEach(s => {
         const el = document.getElementById(`screen-${s}`);
@@ -846,23 +1012,27 @@
       appState.currentClient = profile;
 
       const idx = appState.clients.findIndex(c => c.key === key);
+      let updatedRecord;
       if (idx >= 0) {
-        appState.clients[idx] = {
+        updatedRecord = {
           ...appState.clients[idx],
           ...profile,
           ordersCount: (appState.clients[idx].ordersCount || 0) + (spentAmount > 0 ? 1 : 0),
           totalSpent: (appState.clients[idx].totalSpent || 0) + spentAmount,
           lastActivity: new Date().toLocaleDateString('pt-BR')
         };
+        appState.clients[idx] = updatedRecord;
       } else {
-        appState.clients.unshift({
+        updatedRecord = {
           ...profile,
           ordersCount: spentAmount > 0 ? 1 : 0,
           totalSpent: spentAmount,
           lastActivity: new Date().toLocaleDateString('pt-BR')
-        });
+        };
+        appState.clients.unshift(updatedRecord);
       }
       updateActiveClientBadge();
+      syncClientToFirestore(updatedRecord);
       return key;
     }
 
@@ -900,7 +1070,7 @@
       const paymentLabel = payment === 'cartao' ? 'Cartão' : payment === 'pix' ? 'Pix' : 'Dinheiro';
       const modeLabel = appState.buy.deliveryMode === 'entrega' ? `Entrega (+ ${formatBRL(fee)})` : 'Retirada (R$ 0,00)';
 
-      appState.orders.unshift({
+      const orderObj = {
         id: Date.now(),
         clientKey,
         clientName: name,
@@ -911,7 +1081,8 @@
         modeLabel,
         total,
         address: appState.buy.deliveryMode === 'entrega' ? `${street}, ${number} - ${neighborhood}` : 'Retirada na loja'
-      });
+      };
+      appState.orders.unshift(orderObj);
 
       const used = getDaysDiff(appState.estimator.installDate, todayISO());
       if (used >= 5 && used <= 180) {
@@ -921,6 +1092,7 @@
       appState.estimator.lastCriticalAlertKey = '';
 
       saveAppState();
+      syncOrderAndStockToFirestore(orderObj, qty);
       syncAllUI();
 
       let msg = `*PEDIDO RECARGA P13 - NINHO GÁS*\n`;
@@ -995,9 +1167,8 @@
           </button>
         </div>
       `).join('');
-    }
-
-    function computeBaseDays() {
+      }
+          function computeBaseDays() {
       let d = 60 - (Number(appState.estimator.people || 3) * 5);
       if (appState.estimator.freq === 'low') d += 10;
       if (appState.estimator.freq === 'high') d -= 8;
@@ -1189,6 +1360,7 @@
         date: new Date().toLocaleDateString('pt-BR')
       });
       if (appState.ana.learnedFromClients.length > 30) appState.ana.learnedFromClients.pop();
+      logAnaQuestionToFirestore(msg);
 
       return `Anotei sua dúvida ("${msg}") para eu aprender ainda melhor! Enquanto isso, a recarga P13 custa ${formatBRL(appState.pricing.cashPrice)} no dinheiro ou ${formatBRL(appState.pricing.cardPrice)} no cartão (entrega + ${formatBRL(appState.pricing.deliveryFee)}). Se preferir, fale no WhatsApp (19) 98914-8816.`;
     }
@@ -1206,6 +1378,9 @@
     }
 
     function renderAdminScreen() {
+      document.getElementById('admin-uid-status').textContent = appState.admin.isFirebaseAdmin
+        ? `UID Admin autenticado: ${ADMIN_UID.slice(0, 8)}...`
+        : "Modo local / PIN";
       document.getElementById('admin-cash').textContent = formatBRL(Number(appState.pricing.cashInflow) || 0);
       document.getElementById('admin-sales-count').textContent = `${appState.orders.length} ${appState.orders.length === 1 ? 'venda' : 'vendas'}`;
       document.getElementById('admin-stock').textContent = `${appState.pricing.stockP13} un.`;
@@ -1277,16 +1452,31 @@
         promoTitle.textContent = "Conferir Promoções";
         promoDesc.textContent = "Veja ofertas e valores da recarga P13";
       }
-    }
-
-    document.addEventListener('DOMContentLoaded', () => {
+        }
+          document.addEventListener('DOMContentLoaded', () => {
       loadAppState();
       document.getElementById('ana-home-photo').src = ANA_AVATAR_SVG;
       document.getElementById('ana-chat-photo').src = ANA_AVATAR_SVG;
       seedInitialNotificationIfNeeded();
       syncAllUI();
+      attachFirestoreListeners();
 
-      document.addEventListener('click', (e) => {
+      onAuthStateChanged(auth, (user) => {
+        if (user && user.uid === ADMIN_UID) {
+          appState.admin.isFirebaseAdmin = true;
+          appState.admin.unlocked = true;
+          appState.admin.email = user.email || '';
+          saveAppState();
+          attachAdminRealtimeListeners();
+          if (!document.getElementById('screen-admin').classList.contains('hidden')) {
+            renderAdminScreen();
+          }
+        } else {
+          appState.admin.isFirebaseAdmin = false;
+        }
+      });
+
+      document.addEventListener('click', async (e) => {
         const screenBtn = e.target.closest('[data-screen]');
         if (screenBtn) {
           switchScreen(screenBtn.getAttribute('data-screen'));
@@ -1335,6 +1525,7 @@
           const delta = parseInt(stockBtn.getAttribute('data-stock-delta'), 10);
           appState.pricing.stockP13 = Math.max(0, (Number(appState.pricing.stockP13) || 0) + delta);
           saveAppState();
+          await syncConfigToFirestore(false);
           syncAllUI();
           renderAdminScreen();
           showToast(`Estoque P13: ${appState.pricing.stockP13} un.`);
@@ -1346,6 +1537,7 @@
           const idx = parseInt(remKnowBtn.getAttribute('data-remove-knowledge'), 10);
           appState.ana.knowledge.splice(idx, 1);
           saveAppState();
+          await syncConfigToFirestore(false);
           renderAdminScreen();
           return;
         }
@@ -1364,6 +1556,7 @@
             });
           }
           saveAppState();
+          await syncConfigToFirestore(false);
           renderAdminScreen();
           showToast("ANA aprendeu a resposta!");
           return;
@@ -1469,6 +1662,7 @@
           switchScreen('admin');
           return;
         }
+        document.getElementById('admin-email-input').value = appState.admin.email || '';
         document.getElementById('admin-pin-input').value = '';
         document.getElementById('admin-pin-error').classList.add('hidden');
         document.getElementById('admin-pin-modal').classList.remove('hidden');
@@ -1479,26 +1673,62 @@
         document.getElementById('admin-pin-modal').classList.add('hidden');
       });
 
-      document.getElementById('admin-pin-form').addEventListener('submit', (e) => {
+      document.getElementById('admin-pin-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const typed = document.getElementById('admin-pin-input').value.trim();
-        if (typed === appState.admin.pin) {
+        const emailVal = document.getElementById('admin-email-input').value.trim();
+        const passOrPin = document.getElementById('admin-pin-input').value.trim();
+        const errorEl = document.getElementById('admin-pin-error');
+        errorEl.classList.add('hidden');
+
+        if (emailVal) {
+          try {
+            const cred = await signInWithEmailAndPassword(auth, emailVal, passOrPin);
+            if (cred.user.uid === ADMIN_UID) {
+              appState.admin.unlocked = true;
+              appState.admin.isFirebaseAdmin = true;
+              appState.admin.email = emailVal;
+              saveAppState();
+              document.getElementById('admin-pin-modal').classList.add('hidden');
+              switchScreen('admin');
+              showToast("Admin autenticado no Firebase!");
+              return;
+            }
+            errorEl.textContent = "Este usuário não possui permissão de administrador.";
+            errorEl.classList.remove('hidden');
+            return;
+          } catch (err) {
+            errorEl.textContent = "E-mail ou senha inválidos no Firebase Auth.";
+            errorEl.classList.remove('hidden');
+            return;
+          }
+        }
+
+        if (passOrPin === appState.admin.pin) {
           appState.admin.unlocked = true;
+          saveAppState();
           document.getElementById('admin-pin-modal').classList.add('hidden');
           switchScreen('admin');
-          showToast("Painel Admin desbloqueado!");
+          showToast("Painel Admin aberto via PIN local.");
         } else {
-          document.getElementById('admin-pin-error').classList.remove('hidden');
+          errorEl.textContent = "Credenciais incorretas!";
+          errorEl.classList.remove('hidden');
         }
       });
 
-      document.getElementById('btn-lock-admin').addEventListener('click', () => {
+      document.getElementById('btn-lock-admin').addEventListener('click', async () => {
         appState.admin.unlocked = false;
+        appState.admin.isFirebaseAdmin = false;
+        saveAppState();
+        try {
+          await signOut(auth);
+        } catch (err) {
+          console.error(err);
+        }
         switchScreen('inicio');
         showToast("Painel Admin bloqueado.");
       });
 
-      document.getElementById('btn-save-admin-pricing').addEventListener('click', () => {
+      document.getElementById('btn-save-admin-pricing').addEventListener('click', async () => {
         const cash = parseFloat(document.getElementById('adm-price-cash').value);
         const card = parseFloat(document.getElementById('adm-price-card').value);
         const fee = parseFloat(document.getElementById('adm-delivery-fee').value);
@@ -1518,12 +1748,13 @@
         }
 
         saveAppState();
+        await syncConfigToFirestore(promoActive && promoText && promoChanged);
         syncAllUI();
         renderAdminScreen();
         showToast("Valores e promoções salvos!");
       });
 
-      document.getElementById('btn-add-ana-knowledge').addEventListener('click', () => {
+      document.getElementById('btn-add-ana-knowledge').addEventListener('click', async () => {
         const kwRaw = document.getElementById('adm-ana-keywords').value.trim();
         const answer = document.getElementById('adm-ana-answer').value.trim();
         if (!kwRaw || !answer) {
@@ -1535,6 +1766,7 @@
         document.getElementById('adm-ana-keywords').value = '';
         document.getElementById('adm-ana-answer').value = '';
         saveAppState();
+        await syncConfigToFirestore(false);
         renderAdminScreen();
         showToast("Resposta adicionada à ANA!");
       });
@@ -1542,15 +1774,16 @@
       document.getElementById('btn-save-admin-pin').addEventListener('click', () => {
         const newPin = document.getElementById('adm-new-pin').value.trim();
         if (newPin.length < 3) {
-          showToast("A senha deve ter pelo menos 3 caracteres.");
+          showToast("O PIN deve ter pelo menos 3 caracteres.");
           return;
         }
         appState.admin.pin = newPin;
         document.getElementById('adm-new-pin').value = '';
         saveAppState();
-        showToast("Senha do Admin alterada com sucesso!");
+        showToast("PIN local alterado com sucesso!");
       });
     });
   </script>
 </body>
 </html>
+      
